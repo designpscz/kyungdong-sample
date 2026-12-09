@@ -1,0 +1,1788 @@
+@charset "UTF-8";
+
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 800;
+  font-display: swap;
+  src: local("Pretendard ExtraBold"), url("https://static.navienhouse.com/data/navienhouse/web-resource/font/woff2/Pretendard-ExtraBold.woff2") format("woff2"), url("https://static.navienhouse.com/data/navienhouse/web-resource/font/woff/Pretendard-ExtraBold.woff") format("woff");
+}
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 700;
+  font-display: swap;
+  src: local("Pretendard Bold"), url("https://static.navienhouse.com/data/navienhouse/web-resource/font/woff2/Pretendard-Bold.woff2") format("woff2"), url("https://static.navienhouse.com/data/navienhouse/web-resource/font/woff/Pretendard-Bold.woff") format("woff");
+}
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 600;
+  font-display: swap;
+  src: local("Pretendard SemiBold"), url("https://static.navienhouse.com/data/navienhouse/web-resource/font/woff2/Pretendard-SemiBold.woff2") format("woff2"), url("https://static.navienhouse.com/data/navienhouse/web-resource/font/woff/Pretendard-SemiBold.woff") format("woff");
+}
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 500;
+  font-display: swap;
+  src: local("Pretendard Medium"), url("https://static.navienhouse.com/data/navienhouse/web-resource/font/woff2/Pretendard-Medium.woff2") format("woff2"), url("https://static.navienhouse.com/data/navienhouse/web-resource/font/woff/Pretendard-Medium.woff") format("woff");
+}
+@font-face {
+  font-family: "Pretendard";
+  font-weight: 400;
+  font-display: swap;
+  src: local("Pretendard Regular"), url("https://static.navienhouse.com/data/navienhouse/web-resource/font/woff2/Pretendard-Regular.woff2") format("woff2"), url("https://static.navienhouse.com/data/navienhouse/web-resource/font/woff/Pretendard-Regular.woff") format("woff");
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #fff;
+  color: #1a1a1a;
+  font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", Arial, sans-serif;
+  letter-spacing: 0;
+}
+
+img {
+  display: block;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+p,
+figure,
+ul,
+ol,
+dl,
+dd,
+table {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+sup {
+  font-size: 0.55em;
+  vertical-align: super;
+  line-height: 0;
+}
+
+.blind {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.prd-detail-wrapper {
+  width: 1180px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #fff;
+  color: #1a1a1a;
+  line-height: 1.4;
+  letter-spacing: -1px;
+  font-feature-settings: "calt";
+}
+/* ---------- 공통 섹션 ---------- */
+.prd-detail-sec {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  max-width: 900px;
+  overflow: hidden;
+  padding: 100px 30px;
+  margin: 0 auto;
+}
+
+.sec-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.sec-head-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.sec-desc-box {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.sec-title {
+  color: #1a1a1a;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -1px;
+  text-align: center;
+}
+
+.sec-description {
+  color: #333;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -1px;
+  text-align: center;
+}
+
+.sec-info .sec-title {
+  height: 67px;
+  font-size: 48px;
+}
+
+.sec-figure img,
+.sec-figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sec-figure.has-radius {
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+.sec-figure.has-radius img,
+.sec-figure.has-radius video {
+  border-radius: inherit;
+}
+
+.sec-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.sec-note {
+  color: #808080;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -1px;
+}
+/* ---------- 브랜드 배너 ---------- */
+.brand-banner {
+  padding-bottom: 100px;
+}
+
+.brand-banner img {
+  width: 100%;
+  height: auto;
+}
+/* ---------- 인트로 ---------- */
+.prd-detail-intro {
+  position: relative;
+  overflow: hidden;
+  padding: 190px 0 174px;
+  background: #ede8e5;
+  color: #fff;
+}
+
+.intro-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1180px;
+  height: 2963px;
+}
+
+.intro-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 127px;
+  width: 900px;
+  padding: 0 30px;
+  margin: 0 auto;
+}
+
+.intro-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 68px;
+  width: 658px;
+}
+
+.intro-title {
+  width: 658px;
+  height: 146px;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -2px;
+  text-align: center;
+}
+
+.intro-line {
+  position: relative;
+  display: block;
+  width: 45px;
+  height: 0;
+}
+
+.intro-line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: #fff;
+}
+
+.intro-text {
+  width: 507px;
+  height: 225px;
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -1px;
+  text-align: center;
+}
+
+.intro-lead {
+  width: 433px;
+  height: 114px;
+  font-size: 38px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -1px;
+  text-align: center;
+}
+
+.intro-point-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 840px;
+}
+
+.intro-point {
+  display: flex;
+}
+
+.intro-point .point-thumb {
+  display: block;
+  object-fit: cover;
+  width: 560px;
+  height: 420px;
+  border-radius: 10px 0 0 10px;
+}
+
+.intro-point .point-text {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 280px;
+  padding: 40px 30px;
+  border-radius: 0 10px 10px 0;
+  background: #3b3334;
+}
+
+.intro-point.is-reverse .point-thumb {
+  border-radius: 0 10px 10px 0;
+}
+
+.intro-point.is-reverse .point-text {
+  border-radius: 10px 0 0 10px;
+}
+
+.intro-point .point-num {
+  width: 24px;
+  height: 42px;
+  color: #5b94ff;
+  font-size: 38px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -1.4383px;
+}
+
+.intro-point .point-title {
+  width: 231.86px;
+  height: 84px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.7935px;
+}
+
+.intro-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  width: 625px;
+}
+
+.intro-foot-lead {
+  width: 556px;
+  height: 108px;
+  font-size: 36px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -1.2px;
+  text-align: center;
+}
+
+.intro-foot-line {
+  position: relative;
+  display: block;
+  width: 0;
+  height: 40px;
+}
+
+.intro-foot-line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 1px;
+  height: 100%;
+  background: #fff;
+}
+
+.intro-foot-title {
+  width: 546px;
+  height: 128px;
+  font-size: 46px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -1px;
+  text-align: center;
+}
+/* ---------- 키비주얼 ---------- */
+.prd-detail-cover {
+  position: relative;
+  width: 1180px;
+  height: 650px;
+  overflow: hidden;
+}
+
+.prd-cover-image {
+  width: 1180px;
+  height: 650px;
+}
+
+.prd-cover-title {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 1180px;
+  padding: 100px 80px 236px;
+  color: #1a1a1a;
+}
+
+.title-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.title-brand img {
+  width: 159px;
+  height: 24px;
+}
+
+.title-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 1020px;
+}
+
+.title-sub {
+  width: 408px;
+  height: 42px;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -1px;
+}
+
+.title-main {
+  width: 452px;
+  height: 156px;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -1px;
+}
+
+.title-model {
+  padding: 6px 20px;
+  border-radius: 50px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.3);
+  color: #333;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.5px;
+  text-align: center;
+}
+
+.title-model > span {
+  display: block;
+  width: 154px;
+  height: 28px;
+}
+/* ---------- 핵심 기능 ---------- */
+.prd-detail-usp-points {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.point-box {
+  padding: 40px 0;
+  background-color: #303030;
+}
+
+.point-list {
+  display: flex;
+}
+
+.point-list li {
+  width: 295px;
+}
+
+.point-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 0;
+  color: #fff;
+  text-align: center;
+}
+
+.point-list li:not(:last-child) .point-item::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.point-icon {
+  display: block;
+  width: 60px;
+  height: 60px;
+  overflow: visible;
+}
+
+.point-item .point-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.point-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.16px;
+}
+
+.point-item .point-title {
+  height: 28px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -1px;
+}
+
+.point-notes {
+  padding: 0 30px;
+}
+
+.point-note {
+  height: 39px;
+  color: #808080;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -1px;
+}
+/* ---------- USP 01 : 요리에만 집중할 수 있도록 ---------- */
+.prd-detail-sec.sec-steps {
+  gap: 200px;
+  padding: 160px 30px;
+}
+
+.sec-steps .sec-part {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+}
+
+.sec-steps .sec-part-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 70px;
+}
+
+.sec-steps .sec-title {
+  height: 234px;
+}
+
+.sec-steps > .sec-part .sec-title {
+  width: 701px;
+}
+
+.sec-steps > .sec-part .sec-description {
+  width: 489px;
+  height: 144px;
+}
+
+.sec-steps .sec-part-wrap .sec-title {
+  width: 559px;
+}
+
+.sec-steps .sec-part-wrap .sec-description {
+  width: 624px;
+  height: 192px;
+}
+
+.sec-steps .sec-details-item {
+  display: flex;
+  align-items: center;
+}
+
+.sec-steps .sec-details-item:nth-child(2) {
+  flex-direction: row-reverse;
+}
+
+.sec-steps .item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 420px;
+  padding-left: 20px;
+}
+
+.sec-steps .sec-details-item:nth-child(2) .item-text {
+  padding-left: 50px;
+}
+
+.sec-steps .item-title {
+  width: 232px;
+  height: 106px;
+  color: #333;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -1px;
+}
+
+.sec-steps .item-description {
+  width: 345px;
+  height: 195px;
+  color: #404040;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -1px;
+}
+
+.sec-steps .sec-details-item:nth-child(2) .item-title {
+  width: 291px;
+}
+
+.sec-steps .sec-details-item:nth-child(2) .item-description {
+  width: 352px;
+  height: 117px;
+}
+
+.sec-steps .sec-details-item:nth-child(3) .item-title {
+  width: 280px;
+}
+
+.sec-steps .sec-details-item:nth-child(3) .item-description {
+  width: 353px;
+  height: 156px;
+}
+
+.sec-steps .item-thumb video {
+  display: block;
+  width: 420px;
+  height: 430px;
+  border-radius: 24px;
+}
+/* ---------- USP 02 : 연동 가능한 나비엔 매직 인덕션 ---------- */
+.prd-detail-sec.sec-linkage {
+  align-items: center;
+  gap: 60px;
+  padding: 100px 0;
+}
+
+.sec-linkage .sec-head {
+  width: 840px;
+}
+
+.sec-linkage .sec-title {
+  width: 635px;
+  height: 140px;
+  font-size: 50px;
+}
+
+.linkage-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 900px;
+  padding: 0 60px;
+}
+
+.linkage-row {
+  display: flex;
+  gap: 20px;
+}
+
+.linkage-row:last-child {
+  width: 380px;
+}
+
+/* 시안의 4px 가운데 선 = 안쪽 2px + 바깥쪽 2px */
+.linkage-card {
+  display: flex;
+  align-items: center;
+  gap: 79px;
+  width: 380px;
+  padding: 38.5px 30px 38.5px 40px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 2px #dbdbdb, 0 0 0 2px #dbdbdb;
+}
+
+.linkage-card .card-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 192px;
+}
+
+.linkage-card .card-name {
+  height: 72px;
+  color: #1a1a1a;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -1px;
+}
+
+.linkage-card .card-model {
+  width: 123px;
+  height: 31px;
+  color: #404040;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -1px;
+}
+
+.linkage-row:nth-child(1) .linkage-card:nth-child(2) .card-model {
+  width: 120px;
+}
+
+.linkage-row:nth-child(2) .linkage-card:nth-child(1) .card-model {
+  width: 124px;
+}
+
+.linkage-row:nth-child(3) .card-model,
+.linkage-row:nth-child(4) .linkage-card:nth-child(2) .card-model {
+  width: 127px;
+}
+
+.card-arrow {
+  display: block;
+}
+
+.sec-linkage .sec-notes {
+  width: 780px;
+}
+/* ---------- USP 03 : 힘 있게 내보내고 주방은 쾌적하게 ---------- */
+.prd-detail-sec.sec-airflow {
+  padding: 150px 30px 100px;
+}
+
+.sec-airflow .sec-title {
+  width: 357px;
+  height: 156px;
+}
+
+.sec-airflow .sec-description {
+  width: 481px;
+  height: 144px;
+}
+
+.sec-airflow .sec-figure {
+  height: 570px;
+}
+
+/* 시안: 영상 933×601이 840×570 자리에서 왼쪽 46, 오른쪽 47, 아래 31 잘린다 */
+.sec-airflow .sec-figure video {
+  width: 933px;
+  height: 601px;
+  margin-left: -46px;
+  border-radius: 0;
+  clip-path: inset(0 47px 31px 46px round 24px);
+}
+/* ---------- USP 04 : 자주하는 요리에도 기름때 걱정은 덜하도록 ---------- */
+.prd-detail-sec.sec-filter {
+  padding: 150px 30px 100px;
+}
+
+.sec-filter .sec-title {
+  width: 499px;
+  height: 156px;
+}
+
+.sec-filter .sec-description {
+  width: 562px;
+  height: 192px;
+}
+/* ---------- USP 05 : 주방에 더하는 감각적인 디자인 ---------- */
+.prd-detail-sec.sec-design {
+  padding: 150px 30px 100px;
+}
+
+.sec-design .sec-title {
+  width: 345px;
+  height: 156px;
+}
+
+.sec-design .sec-description {
+  width: 509px;
+  height: 96px;
+}
+
+.sec-design .sec-details-list-type-1 {
+  width: 850px;
+}
+
+.sec-design .sec-details-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 40px;
+}
+
+.sec-design .item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 40px 0;
+}
+
+.sec-design .item-title {
+  width: 200px;
+  height: 106px;
+  color: #333;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -1px;
+}
+
+.sec-design .item-description {
+  width: 270px;
+  height: 117px;
+  color: #404040;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -1px;
+}
+
+.sec-design .item-thumb video {
+  display: block;
+  width: 400px;
+  height: 400px;
+  border-radius: 24px;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+/* ---------- USP 06 : 함께 요리하는 순간 ---------- */
+.prd-detail-sec.sec-island {
+  padding: 150px 30px 100px;
+}
+
+.sec-island .sec-title {
+  width: 464px;
+  height: 156px;
+}
+
+.sec-island .sec-description {
+  width: 809px;
+  height: 192px;
+}
+/* ---------- USP 07 : 한 번의 터치로 찾아오는 여유 ---------- */
+.prd-detail-sec.sec-control {
+  gap: 30px;
+  padding: 100px 30px 31px;
+}
+
+.sec-control .sec-head-copy {
+  gap: 24px;
+  width: 806px;
+}
+
+.sec-control .sec-title {
+  width: 625px;
+  height: 78px;
+  letter-spacing: -0.56px;
+}
+
+.sec-control .sec-description {
+  width: 806px;
+  height: 144px;
+  letter-spacing: -0.32px;
+}
+
+.control-guide {
+  display: flex;
+  flex-direction: column;
+}
+
+.control-motion {
+  width: 840px;
+  height: 848px;
+}
+/* ---------- USP 08 : 나비엔 스마트 앱으로 더 편리해지는 주방 ---------- */
+.sec-app .sec-title {
+  width: 452px;
+  height: 156px;
+}
+
+.sec-app .sec-details-list-type-1 {
+  display: flex;
+  flex-direction: column;
+  gap: 55px;
+}
+
+.sec-app .sec-details-item {
+  display: flex;
+  align-items: center;
+}
+
+.sec-app .item-thumb img {
+  width: 420px;
+  height: 430px;
+  border-radius: 24px;
+}
+
+.sec-app .item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  width: 420px;
+  padding-left: 50px;
+}
+
+.sec-app .item-title {
+  width: 319px;
+  height: 53px;
+  color: #333;
+  font-size: 38px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -1px;
+}
+
+.sec-app .item-description {
+  width: 370px;
+  height: 117px;
+  color: #404040;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -1px;
+}
+
+.sec-app .sec-details-item:nth-child(2) .item-text {
+  padding-left: 20px;
+}
+
+.sec-app .sec-details-item:nth-child(2) .item-title {
+  width: 328px;
+  height: 106px;
+}
+
+.sec-app .sec-details-item:nth-child(2) .item-description {
+  width: 353px;
+  height: 156px;
+}
+/* ---------- 설치 가이드 : 우리집에 맞는 후드 찾기 ---------- */
+.prd-detail-sec.sec-install {
+  gap: 50px;
+  max-width: 814px;
+  padding: 100px 0 61.0664px;
+}
+
+.sec-install .install-group {
+  display: flex;
+  flex-direction: column;
+  gap: 70px;
+}
+
+.sec-install .install-head {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.sec-install .sec-title {
+  height: 53px;
+  color: #202020;
+  font-size: 44px;
+  line-height: normal;
+  letter-spacing: -1.32px;
+}
+
+.sec-install .sec-description {
+  height: 90px;
+  color: #202020;
+  font-size: 30px;
+  line-height: 45px;
+  letter-spacing: -1.5px;
+}
+
+.install-case {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.install-case.is-impossible {
+  gap: 40px;
+}
+
+/* 시안의 위·아래 2px 안쪽 선 */
+.case-label {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 16px 0;
+  background: #f0f0f0;
+  box-shadow: inset 0 2px 0 #d8d8d8, inset 0 -2px 0 #d8d8d8;
+}
+
+.case-label span {
+  width: 111px;
+  height: 42px;
+  color: #202020;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.is-impossible .case-label span {
+  width: 137px;
+}
+
+.case-figure-box {
+  display: flex;
+  justify-content: center;
+  width: 553.2089px;
+}
+
+/* 도해: 시안 본체 크기로 두고, 선 굵기만큼 큰 이미지를 1배 그대로 그린다 */
+.case-figure {
+  object-fit: none;
+  overflow: visible;
+}
+
+.case-figure-box .case-figure {
+  width: 320px;
+  height: 256px;
+  object-position: -2px 0;
+}
+
+.case-caption {
+  height: 42px;
+  color: #202020;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.install-group .case-caption {
+  width: 121px;
+  height: 39px;
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.case-list {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 80px;
+}
+
+.case-list:last-child {
+  align-items: flex-end;
+  gap: 39px;
+  width: 100%;
+}
+
+.case-item {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.case-list:last-child .case-item {
+  align-items: center;
+  gap: 39px;
+  width: 397px;
+}
+
+.case-list:nth-child(2) .case-figure {
+  object-position: -1px -1px;
+}
+
+.case-list:nth-child(2) .case-item:nth-child(1) .case-figure {
+  width: 356.1014px;
+  height: 156.9357px;
+}
+
+.case-list:nth-child(2) .case-item:nth-child(1) .case-caption {
+  width: 78px;
+  margin: 38.9979px 0 0 139.8129px;
+}
+
+.case-list:nth-child(2) .case-item:nth-child(2) .case-figure {
+  width: 310px;
+  height: 145px;
+}
+
+.case-list:nth-child(2) .case-item:nth-child(2) .case-caption {
+  width: 78px;
+  margin: 50.6581px 0 0 115.5002px;
+}
+
+.case-list:last-child .case-figure {
+  object-position: -1px 0;
+}
+
+.case-list:last-child .case-item:nth-child(1) .case-figure {
+  width: 167.5304px;
+  height: 156px;
+}
+
+.case-list:last-child .case-item:nth-child(1) .case-caption {
+  width: 130px;
+}
+
+.case-list:last-child .case-item:nth-child(2) .case-figure {
+  width: 180px;
+  height: 136.1328px;
+}
+
+.case-list:last-child .case-item:nth-child(2) .case-caption {
+  width: 182px;
+}
+/* ---------- 고객 감동 서비스 ---------- */
+.sec-service .sec-title {
+  width: 305px;
+}
+
+.service-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 45.746px;
+  padding: 56.4824px 0 57.516px 80.2389px;
+  border-radius: 20px;
+  background-color: #f7f7f7;
+}
+
+.service-logo {
+  width: 173.0151px;
+  height: 173.0156px;
+}
+
+.service-text {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: 464px;
+  margin-top: 39.7754px;
+  color: #202020;
+}
+
+.service-text strong {
+  height: 36px;
+  font-size: 27.58208656311035px;
+  font-weight: 700;
+  line-height: 35.1045px;
+  letter-spacing: -0.5516px;
+}
+
+.service-text p {
+  height: 51px;
+  font-size: 37.92901611328125px;
+  font-weight: 400;
+  line-height: 50.1493px;
+  letter-spacing: -0.7586px;
+}
+
+.service-text a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+/* ---------- 인증 및 수상 ---------- */
+.sec-awards .sec-title {
+  width: 224px;
+}
+
+.awards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.awards-list li {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 48px 50px;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1px #e6e6e6;
+}
+
+.awards-logo {
+  width: 190px;
+  height: 156px;
+}
+
+.awards-text {
+  display: flex;
+  flex-direction: column;
+  gap: 11.2px;
+  width: 510px;
+}
+
+.awards-text strong {
+  height: 44px;
+  color: #333;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 43.2px;
+  letter-spacing: -1px;
+}
+
+.awards-text .awards-title-sm {
+  width: 491px;
+  font-size: 34px;
+}
+
+.awards-text p {
+  height: 36px;
+  color: #666;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -2px;
+}
+/* ---------- 제품 도면 ---------- */
+.prd-detail-sec.sec-drawing {
+  padding: 0;
+}
+/* ---------- 공통 안내사항 ---------- */
+.prd-detail-sec.sec-notice {
+  padding: 0 30px 100px;
+}
+
+.sec-common-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 50px;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 2.4px #e6e6e6;
+}
+
+.notice-title {
+  width: 671.19px;
+  height: 57.6px;
+  color: #333;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -2px;
+}
+
+.notice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 750px;
+}
+
+.notice-list li {
+  color: #808080;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -1px;
+}
+/* ---------- 제품 스펙 ---------- */
+.sec-spec .sec-title {
+  width: 173px;
+}
+
+.spec-thumb-items {
+  display: flex;
+  gap: 44px;
+  padding: 55px 0;
+}
+
+.spec-thumb-items img {
+  width: 398px;
+  height: 280px;
+}
+
+.spec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.spec-table {
+  table-layout: fixed;
+  width: 840px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.spec-col-label {
+  width: 233px;
+}
+
+.spec-col-value {
+  width: 607px;
+}
+
+.spec-table th,
+.spec-table td {
+  padding: 0 30px;
+  text-align: left;
+  vertical-align: middle;
+  box-shadow: inset 0 -2.4px 0 #e6e6e6;
+}
+
+.spec-table tr:first-child th,
+.spec-table tr:first-child td {
+  box-shadow: inset 0 2.4px 0 #e6e6e6, inset 0 -2.4px 0 #e6e6e6;
+}
+
+.spec-table th {
+  background: #f7f7f7;
+}
+
+.spec-text {
+  display: block;
+  height: 120px;
+  letter-spacing: -0.4797px;
+  line-height: 119.9201px;
+}
+
+.spec-table th .spec-text {
+  color: #4d4d4d;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.spec-table td .spec-text {
+  color: #1a1a1a;
+  font-size: 28.8px;
+  font-weight: 600;
+}
+
+.spec-table tr:first-child td .spec-text {
+  font-size: 31.2px;
+  font-weight: 700;
+}
+
+/* 한 줄 37 높이 라벨과 43 높이 값 */
+.spec-table tr:nth-child(4) th .spec-text,
+.spec-table tr:nth-child(6) th .spec-text,
+.spec-table tr:nth-child(11) th .spec-text,
+.spec-table tr:nth-child(12) th .spec-text {
+  height: 37px;
+  line-height: 1.22;
+}
+
+.spec-table tr:nth-child(13) th .spec-text {
+  height: 45px;
+  line-height: 1.5;
+}
+
+.spec-table tr:nth-child(n + 6) td {
+  padding: 38.5px 30px;
+}
+
+.spec-table tr:nth-child(n + 6) td .spec-text {
+  height: 43px;
+  line-height: 1.5;
+}
+
+.spec-table tr:nth-child(1) th .spec-text {
+  width: 77px;
+}
+
+.spec-table tr:nth-child(2) th .spec-text {
+  width: 143px;
+}
+
+.spec-table tr:nth-child(3) th .spec-text {
+  width: 111px;
+}
+
+.spec-table tr:nth-child(4) th .spec-text {
+  width: 77px;
+}
+
+.spec-table tr:nth-child(5) th .spec-text {
+  width: 110px;
+}
+
+.spec-table tr:nth-child(6) th .spec-text {
+  width: 181px;
+}
+
+.spec-table tr:nth-child(7) th .spec-text {
+  width: 52px;
+}
+
+.spec-table tr:nth-child(8) th .spec-text {
+  width: 155px;
+}
+
+.spec-table tr:nth-child(9) th .spec-text {
+  width: 77px;
+}
+
+.spec-table tr:nth-child(10) th .spec-text {
+  width: 52px;
+}
+
+.spec-table tr:nth-child(11) th .spec-text {
+  width: 52px;
+}
+
+.spec-table tr:nth-child(12) th .spec-text {
+  width: 52px;
+}
+
+.spec-table tr:nth-child(13) th .spec-text {
+  width: 206px;
+}
+
+.spec-table tr:nth-child(1) td .spec-text {
+  width: 244px;
+}
+
+.spec-table tr:nth-child(2) td .spec-text {
+  width: 435px;
+}
+
+.spec-table tr:nth-child(3) td .spec-text {
+  width: 147px;
+}
+
+.spec-table tr:nth-child(4) td .spec-text {
+  width: 220px;
+}
+
+.spec-table tr:nth-child(5) td .spec-text {
+  width: 62px;
+}
+
+.spec-table tr:nth-child(6) td .spec-text {
+  width: 48px;
+}
+
+.spec-table tr:nth-child(7) td .spec-text {
+  width: 153px;
+}
+
+.spec-table tr:nth-child(8) td .spec-text {
+  width: 76px;
+}
+
+.spec-table tr:nth-child(9) td .spec-text {
+  width: 178px;
+}
+
+.spec-table tr:nth-child(10) td .spec-text {
+  width: 445px;
+}
+
+.spec-table tr:nth-child(11) td .spec-text {
+  width: 178px;
+}
+
+.spec-table tr:nth-child(12) td .spec-text {
+  width: 107px;
+}
+
+.spec-table tr:nth-child(13) td .spec-text {
+  width: 70px;
+}
+
+.spec-table tr:nth-child(4) th small.spec-text {
+  width: 178px;
+  height: 31px;
+  font-size: 25px;
+  font-weight: 600;
+}
+
+/* Use the available page width without including the browser scrollbar. */
+.prdDtailDescViewContent {
+  container-type: inline-size;
+}
+
+.prd-detail-wrapper:has(.spec-3d),
+.prd-detail-sec.sec-spec {
+  overflow: visible;
+}
+
+.spec-3d {
+  width: 100cqw;
+  margin-inline: calc(50% - 50cqw);
+  margin-top: -55px;
+  /* 배경만 화면 너비 100%, 안쪽 내용은 스펙 표와 같은 840px 가운데 */
+  padding: 28px max(28px, calc(50cqw - 420px));
+  background: #f6f6f6;
+  color: #222;
+  letter-spacing: -0.3px;
+}
+
+.spec-3d-intro {
+  margin-bottom: 28px;
+}
+
+.spec-3d-title {
+  margin-bottom: 12px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.2px;
+}
+
+.spec-3d-copy,
+.spec-3d-guide {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.spec-3d-guide {
+  color: #666;
+}
+
+.spec-3d-stage {
+  position: relative;
+  height: 500px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.spec-3d model-viewer {
+  display: block;
+  width: 100%;
+  height: calc(100% - 88px);
+  background: #fff;
+  --poster-color: #fff;
+}
+
+.spec-3d-status {
+  position: absolute;
+  top: 42%;
+  left: 24px;
+  right: 24px;
+  color: #777;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  pointer-events: none;
+}
+
+.spec-3d.is-ready .spec-3d-status {
+  top: auto;
+  bottom: 80px;
+  font-size: 12px;
+  color: #999;
+}
+
+.spec-3d-toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 8px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 20px #0000000d, 0 1px 5px #00000005;
+  transform: translateX(-50%);
+}
+
+.spec-3d-toolbar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid #e9e9ed;
+  border-radius: 7px;
+  background: #fff;
+  color: #555;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.spec-3d-toolbar button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.spec-3d-toolbar button:hover:not(:disabled) {
+  background: #f7f7fa;
+}
+
+.spec-3d-toolbar button[aria-pressed="true"],
+.spec-3d-toolbar button[aria-expanded="true"] {
+  border-color: #c5bfff;
+  background: #f0eeff;
+  color: #6254d9;
+}
+
+.spec-3d-toolbar button:focus-visible {
+  outline: 2px solid #6254d9;
+  outline-offset: 3px;
+}
+
+.spec-3d-toolbar svg {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+
+.spec-3d-toolbar .spec-3d-icon {
+  width: 44px;
+  padding: 0;
+}
+
+.spec-3d-divider {
+  width: 1px;
+  height: 24px;
+  margin: 0 2px;
+  background: #ededed;
+}
+
+.spec-3d-help {
+  position: absolute;
+  z-index: 1;
+  right: 18px;
+  bottom: 94px;
+  max-width: calc(100% - 36px);
+  padding: 18px 20px;
+  border: 1px solid #ededed;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 20px #0000000d;
+  font-size: 13px;
+  line-height: 1.8;
+  letter-spacing: -0.2px;
+}
+
+.spec-3d-help strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #222;
+  font-weight: 600;
+}
+
+.spec-3d-help p {
+  color: #666;
+}
+
+/* ---------- 자주 묻는 질문 ---------- */
+.prd-detail-sec.sec-faq {
+  padding: 100px 30px 50px;
+}
+
+.sec-faq .sec-title {
+  width: 265px;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 60px;
+  border-radius: 24px;
+  background-color: #f7f7f7;
+}
+
+.faq-item {
+  padding-bottom: 35px;
+}
+
+.faq-q-box {
+  width: 570px;
+}
+
+.faq-q {
+  width: 488px;
+  height: 48px;
+  color: #333;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -1px;
+}
+
+.faq-item:nth-child(2) .faq-q {
+  width: 367px;
+}
+
+.faq-item:nth-child(3) .faq-q {
+  width: 453px;
+}
+
+.faq-item:nth-child(4) .faq-q {
+  width: 516px;
+}
+
+.faq-item:first-child .faq-a-box {
+  padding: 10px 0;
+}
+
+.faq-answer {
+  padding: 10px 0;
+}
+
+.faq-answer p {
+  color: #555;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.84px;
+}
+/* ---------- 줄바꿈 고정 (시안의 <br> 기준) ---------- */
+.sec-title,
+.sec-description,
+.sec-note {
+  white-space: nowrap;
+}
+
+.prd-detail-intro {
+  white-space: nowrap;
+}
+
+.prd-cover-title {
+  white-space: nowrap;
+}
+
+.point-item,
+.point-note {
+  white-space: nowrap;
+}
+
+.sec-steps .item-text {
+  white-space: nowrap;
+}
+
+.linkage-card {
+  white-space: nowrap;
+}
+
+.sec-design .item-text {
+  white-space: nowrap;
+}
+
+.sec-app .item-text {
+  white-space: nowrap;
+}
+
+.case-label,
+.case-caption {
+  white-space: nowrap;
+}
+
+.service-text {
+  white-space: nowrap;
+}
+
+.awards-text {
+  white-space: nowrap;
+}
+
+.notice-list {
+  white-space: nowrap;
+}
+
+.spec-table {
+  white-space: nowrap;
+}
+
+.faq-list {
+  white-space: nowrap;
+}
