@@ -198,7 +198,7 @@
     });
     powerButton.addEventListener('click',() => {
       if (!lighting) return;
-      power = !power; lighting.setEnabled(power); stage.classList.toggle('has-power',power); powerButton.setAttribute('aria-pressed',String(power));
+      power = !power; lighting.setEnabled(power); stage.classList.toggle('has-power',power); viewer.classList.toggle('has-power',power); powerButton.setAttribute('aria-pressed',String(power));
       powerButton.querySelector('span').textContent = power ? '전원 끄기' : '전원 켜기'; powerButton.querySelector('b').textContent = power ? 'ON' : 'OFF'; lightViewButton.hidden = !power;
       status.textContent = power ? '조명과 표시창이 켜진 모습을 확인해 보세요.' : '3D 제품을 자유롭게 돌려보세요.'; closeCaption();
     });
