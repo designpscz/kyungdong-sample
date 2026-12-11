@@ -40,7 +40,8 @@
 .spec-3d-dimensions text { fill: #52606a; font-family: inherit; font-size: 12px; letter-spacing: 0; }
 .spec-3d-dimensions .dim-value { font-weight: 700; fill: #26343b; }
 .spec-3d-dim-anchor { width: 0; height: 0; pointer-events: none; }
-.spec-3d-stage.is-expanded { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+.spec-3d-stage.is-expanded { width: 100%; height: 100dvh; border: 0; border-radius: 0; background: #eef1f4; }
+.spec-3d-stage.is-expanded.has-power { background: #dfe5ea; }
 .spec-3d-stage:fullscreen { width: 100%; height: 100dvh; background: #eef1f4; }
 .spec-3d-stage:fullscreen::backdrop { background: #eef1f4; }
 .spec-3d-stage.is-expanded .spec-model { height: calc(100% - 100px); background: #eef1f4; --poster-color: #eef1f4; }
