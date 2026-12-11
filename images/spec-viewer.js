@@ -147,12 +147,13 @@
         const shown = draw(guide.line); guide.ticks.forEach(draw);
         if (!shown || occluded(camera,guides.positions[guide.label])) return;
         const group = make('g',{},labels), rect = make('rect',{rx:13,height:26},group);
-        const text = make('text',{'text-anchor':'middle','dominant-baseline':'central'},group);
+        // Use one alphabetic baseline for Korean and Latin text (including iOS WebKit).
+        const text = make('text',{'text-anchor':'middle'},group);
         text.append(guide.name+' '); make('tspan',{class:'dim-value'},text).textContent = guide.value+' mm';
-        const width = text.getComputedTextLength()+20, point = projected[guide.label];
+        const bounds = text.getBBox(), width = text.getComputedTextLength()+20, point = projected[guide.label];
         const x = clamp(point.x,width/2+4,svg.clientWidth-width/2-4), y = clamp(point.y,17,svg.clientHeight-17);
         rect.setAttribute('x',x-width/2); rect.setAttribute('y',y-13); rect.setAttribute('width',width);
-        text.setAttribute('x',x); text.setAttribute('y',y+.5);
+        text.setAttribute('x',x); text.setAttribute('y',y-bounds.y-bounds.height/2);
       });
     }
     function positionCaption() {
@@ -234,5 +235,6 @@
       catch { openFallback(); }
     });
     document.addEventListener('fullscreenchange',syncFullscreen); new ResizeObserver(refresh).observe(model);
+    document.fonts?.addEventListener('loadingdone',refresh);
   });
 })();
