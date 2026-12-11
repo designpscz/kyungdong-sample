@@ -2,7 +2,8 @@
 .spec-3d { --spec-accent: #159b92; --spec-accent-dark: #087d76; }
 .spec-3d [hidden] { display: none !important; }
 .spec-3d-stage { isolation: isolate; }
-.spec-3d .spec-model { height: calc(100% - 96px); }
+/* Let the model render behind the floating tools in every viewing mode. */
+.spec-3d .spec-model { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; }
 .spec-3d .spec-3d-toolbar { z-index: 5; gap: 6px; padding: 6px; border: 1px solid #eef0f2; }
 .spec-3d-views, .spec-3d-options { display: flex; align-items: center; gap: 5px; }
 .spec-3d .spec-3d-toolbar button { flex-direction: row; gap: 6px; height: 38px; min-width: 38px; padding: 0 10px; font-size: 11px; white-space: nowrap; }
@@ -34,7 +35,7 @@
 .spec-3d-caption p { color: #606970; font-size: 12px; word-break: keep-all; }
 .spec-3d-caption-close { position: absolute; top: 4px; right: 4px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #727a83; cursor: pointer; }
 .spec-3d-caption-close svg { width: 14px; height: 14px; }
-.spec-3d-dimensions { position: absolute; z-index: 2; inset: 0 0 96px; width: 100%; height: calc(100% - 96px); overflow: hidden; pointer-events: none; }
+.spec-3d-dimensions { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
 .spec-3d-dimensions line { stroke: #7c8790; stroke-width: 1; stroke-dasharray: 3 2; }
 .spec-3d-dimensions rect { fill: #ffffffed; stroke: #dce2e6; stroke-width: 1; }
 .spec-3d-dimensions text { fill: #52606a; font-family: inherit; font-size: 12px; letter-spacing: 0; }
@@ -44,8 +45,7 @@
 .spec-3d-stage.is-expanded.has-power { background: #dfe5ea; }
 .spec-3d-stage:fullscreen { width: 100%; height: 100dvh; background: #eef1f4; }
 .spec-3d-stage:fullscreen::backdrop { background: #eef1f4; }
-/* Full-size canvas; the hint and tools float over it without reserving a footer. */
-.spec-3d-stage.is-expanded .spec-model { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: #eef1f4; --poster-color: #eef1f4; }
+.spec-3d-stage.is-expanded .spec-model { background: #eef1f4; --poster-color: #eef1f4; }
 .spec-3d-stage.is-expanded.has-power .spec-model { background: #dfe5ea; --poster-color: #dfe5ea; }
 .spec-3d-stage.is-expanded .spec-3d-corner { top: 18px; right: 18px; }
 .spec-3d-stage.is-expanded .spec-3d-toolbar { bottom: 22px; }
@@ -55,7 +55,6 @@
 .spec-3d-fallback::backdrop { background: #eef1f4; }
 @media (max-width: 680px) {
   .spec-3d .spec-3d-stage { height: max(500px, 65vw); }
-  .spec-3d .spec-model { margin-top: 80px; height: calc(100% - 224px); }
   .spec-3d-hotspot { width: 20px; height: 20px; font-size: 10px; }
   .spec-3d .spec-3d-toolbar { flex-wrap: wrap; justify-content: center; width: 290px; max-width: calc(100% - 20px); gap: 5px; padding: 6px; bottom: 14px; }
   .spec-3d-views, .spec-3d-options { justify-content: center; gap: 4px; width: 100%; }
@@ -67,7 +66,6 @@
   .spec-3d .spec-3d-help { bottom: 128px; right: 12px; padding: 14px; }
   .spec-3d-corner { top: 12px; right: 12px; gap: 8px; }
   .spec-3d-power { font-size: 11px; gap: 6px; padding: 0 9px; }
-  .spec-3d-dimensions { top: 80px; bottom: 144px; height: calc(100% - 224px); }
   .spec-3d .spec-3d-stage.is-expanded { height: 100dvh; }
   .spec-3d-stage.is-expanded .spec-3d-toolbar { bottom: max(14px, env(safe-area-inset-bottom)); }
   .spec-3d-stage.is-expanded .spec-3d-status { bottom: calc(108px + env(safe-area-inset-bottom)); }
