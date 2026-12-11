@@ -1,74 +1,238 @@
 (function () {
   'use strict';
-
+  // Feature copy and model-space anchors follow the supplied NAVIEN 3D studio.
+  const features = [
+    ['인덕션 자동 연동', '연동이 지원되는 나비엔 매직 인덕션과 연결하면 후드와 조명이 켜지고, 화력에 맞춰 풍량을 조절합니다. 조리 후 남은 냄새와 연기도 관리합니다.', [0, -.444, .5], [0, 0, 1], '0deg 90deg auto'],
+    ['풍량 조절 모터', '본체 내부의 모터가 조리 중 발생하는 냄새와 유해 물질을 흡입합니다.', [.5, -.16, -.08], [1, 0, 0], '90deg 90deg auto'],
+    ['3중 필터망 · 오일컬렉터', '알루미늄 3중망 필터와 STS 타공망 필터, 오일컬렉터가 조리 중 올라오는 기름을 걸러 후드 내부의 기름때를 줄여줍니다.', [0, -.5, -.12], [0, -1, 0], '0deg 160deg auto'],
+    ['모던한 아일랜드 디자인', '아일랜드 주방에 어울리는 스테인리스 스틸 디자인. 조리 공간 바로 위에서 연기와 냄새를 흡입합니다.', [.5, .18, .13], [1, 0, 0], '90deg 90deg auto'],
+    ['밝은 LED 조명', '밝은 LED 램프로 조리 공간을 밝혀 요리하는 동안 시야를 확보해 줍니다. 전원 버튼으로 조명이 켜진 모습을 확인해 보세요.', [.43, -.5, 0], [0, -1, 0], '0deg 160deg auto'],
+    ['터치 조작 · 필터 세척 알림', '자동모드와 자주 쓰는 기능을 터치로 조작하고, 필터 세척 알림으로 관리 시점을 확인할 수 있습니다.', [.19, -.444, .5], [0, 0, 1], '0deg 90deg auto'],
+    ['나비엔 스마트 앱', '스마트 앱에서 전원·풍량·조명을 제어하고 인덕션 연동을 설정할 수 있습니다. 연결 가능한 인덕션 모델도 앱에서 확인할 수 있습니다.', [-.19, -.444, .5], [0, 0, 1], '0deg 90deg auto']
+  ];
+  const axis = ['x', 'y', 'z'];
+  const clamp = (value, min, max) => Math.max(min, Math.min(Math.max(min, max), value));
   document.querySelectorAll('.spec-3d').forEach(function (viewer) {
-    var model = viewer.querySelector('model-viewer');
-    var status = viewer.querySelector('.spec-3d-status');
-    var buttons = viewer.querySelectorAll('[data-orbit]');
-    var helpButton = viewer.querySelector('[data-viewer-help]');
-    var help = viewer.querySelector('.spec-3d-help');
-    var initialOrbit = model.getAttribute('camera-orbit');
-    var initialFov = model.getAttribute('field-of-view');
-
-    function selectAngle(button) {
-      buttons.forEach(function (item) {
-        item.setAttribute('aria-pressed', String(item === button));
-      });
-    }
-
-    function setReady() {
-      viewer.classList.add('is-ready');
-      status.textContent = '3D 제품을 자유롭게 돌려보세요.';
-      viewer.querySelectorAll('[data-orbit], [data-viewer-reset]').forEach(function (button) {
-        button.disabled = false;
-      });
-    }
-
-    model.addEventListener('load', setReady);
-    if (model.loaded) setReady();
-    model.addEventListener('error', function () {
-      viewer.classList.remove('is-ready');
-      status.textContent = '3D 제품을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';
-      viewer.querySelectorAll('[data-orbit], [data-viewer-reset]').forEach(function (button) {
-        button.disabled = true;
-      });
-    });
-
-    buttons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        model.cameraOrbit = button.getAttribute('data-orbit');
-        model.fieldOfView = initialFov;
-        selectAngle(button);
-      });
-    });
-
-    model.addEventListener('camera-change', function (event) {
-      if (event.detail.source === 'user-interaction') selectAngle(null);
-    });
-
-    viewer.querySelector('[data-viewer-reset]').addEventListener('click', function () {
-      model.cameraOrbit = initialOrbit;
-      model.fieldOfView = initialFov;
-      selectAngle(null);
-    });
-
-    function closeHelp() {
-      help.hidden = true;
-      helpButton.setAttribute('aria-expanded', 'false');
-    }
-
-    helpButton.addEventListener('click', function () {
-      help.hidden = !help.hidden;
-      helpButton.setAttribute('aria-expanded', String(!help.hidden));
-    });
-    viewer.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') {
-        closeHelp();
-        helpButton.focus();
+    const model = viewer.querySelector('model-viewer');
+    if (!model) return;
+    const stage = viewer.querySelector('.spec-3d-stage');
+    const status = viewer.querySelector('.spec-3d-status');
+    const angles = [...viewer.querySelectorAll('[data-orbit]')];
+    const dimensionsButton = viewer.querySelector('[data-viewer-dimensions]');
+    const pointsButton = viewer.querySelector('[data-viewer-points]');
+    const powerButton = viewer.querySelector('[data-viewer-power]');
+    const lightViewButton = viewer.querySelector('[data-viewer-light-view]');
+    const fullscreenButton = viewer.querySelector('[data-viewer-fullscreen]');
+    const helpButton = viewer.querySelector('[data-viewer-help]');
+    const help = viewer.querySelector('.spec-3d-help');
+    const caption = viewer.querySelector('.spec-3d-caption');
+    const svg = viewer.querySelector('.spec-3d-dimensions');
+    const initialOrbit = model.getAttribute('camera-orbit');
+    const initialFov = model.getAttribute('field-of-view');
+    let loaded = false, dimensions = false, points = true, power = false;
+    let selectedPoint = -1, size, center, guides, overlayFrame, lighting;
+    let fallbackDialog, placeholder, savedOverflow;
+    const hotspots = [];
+    // Own wheel input across the entire viewport, including its gaps and floating controls.
+    // Native model-viewer zoom already cancels wheel events over its canvas.
+    stage.addEventListener('wheel',event => {
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      if (loaded && event.deltaY) {
+        const delta = event.deltaY * (event.deltaMode === 1 ? 18 : 1);
+        model.zoom(-delta / 30);
       }
+    },{passive:false});
+    function selectAngle(button) {
+      angles.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    }
+    function setOrbit(orbit, button) {
+      model.cameraOrbit = orbit; model.cameraTarget = 'auto auto auto';
+      model.fieldOfView = initialFov;
+      selectAngle(button); lighting?.showContext(!orbit.includes('160deg'));
+    }
+    function closeCaption() {
+      selectedPoint = -1; caption.hidden = true;
+      hotspots.forEach(button => { button.setAttribute('aria-expanded', 'false'); button.removeAttribute('aria-describedby'); });
+    }
+    function closeHelp() { help.hidden = true; helpButton.setAttribute('aria-expanded', 'false'); }
+    function syncOverlays() {
+      dimensionsButton.setAttribute('aria-pressed', String(dimensions));
+      pointsButton.setAttribute('aria-pressed', String(points && !dimensions));
+      hotspots.forEach(button => { button.hidden = !points || dimensions; });
+      if (dimensions || !points) closeCaption();
+      // Overlay toggles must preserve the current orbit, zoom and field of view.
+      refresh();
+    }
+    function makeHotspots() {
+      features.forEach((feature, index) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'spec-3d-hotspot';
+        button.textContent = index + 1; button.slot = 'hotspot-feature-' + index;
+        button.dataset.position = feature[2].map((fraction, i) => center[axis[i]] + fraction * size[axis[i]]).join(' ');
+        button.dataset.normal = feature[3].join(' '); button.dataset.visibilityAttribute = 'visible';
+        button.setAttribute('aria-label', (index + 1) + '. ' + feature[0]);
+        button.setAttribute('aria-controls', caption.id); button.setAttribute('aria-expanded', 'false');
+        button.addEventListener('click', () => {
+          if (selectedPoint === index) { closeCaption(); return; }
+          closeHelp(); closeCaption(); selectedPoint = index;
+          button.setAttribute('aria-expanded', 'true'); button.setAttribute('aria-describedby', caption.id);
+          caption.querySelector('strong').textContent = (index + 1) + '. ' + feature[0];
+          caption.querySelector('p').textContent = feature[1]; caption.hidden = false;
+          setOrbit(feature[4], angles.find(item => item.dataset.orbit === feature[4])); refresh();
+        });
+        model.append(button); hotspots.push(button);
+      });
+    }
+    function buildGuides() {
+      const {x: w, y: h, z: d} = size, c = center;
+      const min = {x: c.x-w/2, y: c.y-h/2, z: c.z-d/2}, max = {x: c.x+w/2, y: c.y+h/2, z: c.z+d/2};
+      const k = w/.36, o = .07*k, t = .03*k, y = min.y, z = max.z+o, xs = max.x+o, xh = min.x-o;
+      const positions = [], at = p => positions.push(p)-1, segment = (a, b) => [at(a), at(b)];
+      const lines = [
+        {name: '가로', value: 360, line: segment([min.x,y,z],[max.x,y,z]), ticks: [segment([min.x,y,z-t],[min.x,y,z+t]),segment([max.x,y,z-t],[max.x,y,z+t])], label: at([c.x,y,z+.07*k])},
+        {name: '깊이', value: 360, line: segment([xs,y,min.z],[xs,y,max.z]), ticks: [segment([xs-t,y,min.z],[xs+t,y,min.z]),segment([xs-t,y,max.z],[xs+t,y,max.z])], label: at([xs+.08*k,y,c.z])},
+        {name: '높이', value: 750, line: segment([xh,min.y,max.z],[xh,max.y,max.z]), ticks: [segment([xh-t,min.y,max.z],[xh+t,min.y,max.z]),segment([xh-t,max.y,max.z],[xh+t,max.y,max.z])], label: at([xh-.02*k,c.y,max.z])}
+      ];
+      positions.forEach((position, index) => {
+        const anchor = document.createElement('span'); anchor.slot = 'hotspot-dimension-'+index;
+        anchor.className = 'spec-3d-dim-anchor'; anchor.dataset.position = position.join(' '); anchor.dataset.normal = '0 0 1'; model.append(anchor);
+      });
+      return {positions, lines, min, max, k};
+    }
+    function dimensionCamera() {
+      const {theta, phi, radius} = model.getCameraOrbit(), target = model.getCameraTarget();
+      const direction = [Math.sin(phi)*Math.sin(theta), Math.cos(phi), Math.sin(phi)*Math.cos(theta)];
+      return {pos: axis.map((key, i) => target[key]+direction[i]*radius), dir: direction.map(v => -v)};
+    }
+    function occluded(camera, position) {
+      const {min, max, k} = guides, e = .002*k;
+      let near = 0, far = .999;
+      for (let i = 0; i < 3; i++) {
+        const low = min[axis[i]]+e, high = max[axis[i]]-e, delta = position[i]-camera.pos[i];
+        if (Math.abs(delta) < 1e-9) { if (camera.pos[i] < low || camera.pos[i] > high) return false; continue; }
+        let a = (low-camera.pos[i])/delta, b = (high-camera.pos[i])/delta;
+        if (a > b) [a,b] = [b,a];
+        near = Math.max(near,a); far = Math.min(far,b); if (near > far) return false;
+      }
+      return true;
+    }
+    function drawDimensions() {
+      if (!dimensions || !loaded) { svg.replaceChildren(); return; }
+      const projected = guides.positions.map((_,i) => model.queryHotspot('hotspot-dimension-'+i)?.canvasPosition);
+      if (projected.some(p => !p)) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      const make = (tag, attributes, parent) => {
+        const element = document.createElementNS(NS,tag);
+        for (const key in attributes) element.setAttribute(key,attributes[key]);
+        parent.append(element); return element;
+      };
+      const lines = document.createElementNS(NS,'g'), labels = document.createElementNS(NS,'g'); svg.replaceChildren(lines,labels);
+      const camera = dimensionCamera(), depth = p => p.reduce((sum,v,i) => sum+(v-camera.pos[i])*camera.dir[i],0);
+      const draw = ([ia,ib]) => {
+        const A = guides.positions[ia], B = guides.positions[ib], a = projected[ia], b = projected[ib], da = depth(A), db = depth(B);
+        const screen = f => { const d = (1-f)*da+f*db; return {x: ((1-f)*da*a.x+f*db*b.x)/d, y: ((1-f)*da*a.y+f*db*b.y)/d}; };
+        let start = null, shown = false;
+        for (let i = 0; i <= 33; i++) {
+          const f = i/32, visible = i <= 32 && !occluded(camera,A.map((v,j) => v+(B[j]-v)*f));
+          if (visible && start === null) start = f;
+          if (!visible && start !== null) {
+            const p = screen(start), q = screen(Math.min(1,f-(i > 32 ? 1/32 : .5/32)));
+            make('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y},lines); start = null; shown = true;
+          }
+        }
+        return shown;
+      };
+      guides.lines.forEach(guide => {
+        const shown = draw(guide.line); guide.ticks.forEach(draw);
+        if (!shown || occluded(camera,guides.positions[guide.label])) return;
+        const group = make('g',{},labels), rect = make('rect',{rx:13,height:26},group);
+        const text = make('text',{'text-anchor':'middle','dominant-baseline':'central'},group);
+        text.append(guide.name+' '); make('tspan',{class:'dim-value'},text).textContent = guide.value+' mm';
+        const width = text.getComputedTextLength()+20, point = projected[guide.label];
+        const x = clamp(point.x,width/2+4,svg.clientWidth-width/2-4), y = clamp(point.y,17,svg.clientHeight-17);
+        rect.setAttribute('x',x-width/2); rect.setAttribute('y',y-13); rect.setAttribute('width',width);
+        text.setAttribute('x',x); text.setAttribute('y',y+.5);
+      });
+    }
+    function positionCaption() {
+      if (selectedPoint < 0 || caption.hidden) return;
+      const projected = model.queryHotspot('hotspot-feature-'+selectedPoint)?.canvasPosition;
+      const width = model.clientWidth, height = model.clientHeight;
+      if (!projected || projected.x < 0 || projected.x > width || projected.y < 0 || projected.y > height) { caption.style.visibility = 'hidden'; return; }
+      const maxWidth = Math.min(280,width-24); caption.style.width = maxWidth+'px';
+      const boxHeight = caption.offsetHeight, gap = 20; let x = projected.x+gap, y = projected.y-26;
+      if (x+maxWidth > width-12) x = projected.x-maxWidth-gap;
+      if (x < 12) { x = projected.x-maxWidth/2; y = projected.y+gap; if (y+boxHeight > height-12) y = projected.y-boxHeight-gap; }
+      const offsetTop = model.getBoundingClientRect().top-stage.getBoundingClientRect().top;
+      caption.style.left = clamp(x,12,width-maxWidth-12)+'px'; caption.style.top = (clamp(y,12,height-boxHeight-12)+offsetTop)+'px'; caption.style.visibility = 'visible';
+    }
+    function refresh() {
+      cancelAnimationFrame(overlayFrame); overlayFrame = requestAnimationFrame(() => { drawDimensions(); positionCaption(); });
+    }
+    async function setReady() {
+      if (loaded) return;
+      loaded = true; size = model.getDimensions(); center = model.getBoundingBoxCenter();
+      viewer.classList.add('is-ready'); fallbackDialog?.classList.add('is-ready'); status.textContent = '3D 제품을 자유롭게 돌려보세요.';
+      viewer.querySelectorAll('[data-orbit], [data-viewer-reset], [data-viewer-points], [data-viewer-dimensions]').forEach(button => { button.disabled = false; });
+      makeHotspots(); guides = buildGuides(); refresh();
+      try { lighting = await window.createSpecPowerPreview(model,size,center); lighting.setEnabled(false); powerButton.disabled = false; }
+      catch (error) { status.textContent = '3D 제품을 돌려보세요. 조명 미리보기를 준비하지 못했습니다.'; console.warn('3D lighting preview:',error.message); }
+    }
+    model.addEventListener('load',setReady); if (model.loaded) setReady();
+    model.addEventListener('error',() => {
+      loaded = false; viewer.classList.remove('is-ready'); closeCaption(); status.textContent = '3D 제품을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';
+      viewer.querySelectorAll('[data-orbit], [data-viewer-reset], [data-viewer-points], [data-viewer-dimensions], [data-viewer-power]').forEach(button => { button.disabled = true; });
     });
-    document.addEventListener('click', function (event) {
-      if (!help.contains(event.target) && !helpButton.contains(event.target)) closeHelp();
+    model.addEventListener('camera-change',event => {
+      if (event.detail.source === 'user-interaction') selectAngle(null);
+      lighting?.showContext(model.getCameraOrbit().phi < Math.PI*.82); refresh();
     });
+    model.addEventListener('click',event => { if (!event.composedPath().some(element => element.classList?.contains('spec-3d-hotspot'))) closeCaption(); });
+    angles.forEach(button => button.addEventListener('click',() => { closeCaption(); setOrbit(button.dataset.orbit,button); }));
+    dimensionsButton.addEventListener('click',() => { dimensions = !dimensions; closeHelp(); syncOverlays(); });
+    pointsButton.addEventListener('click',() => { if (dimensions) { dimensions = false; points = true; } else points = !points; syncOverlays(); });
+    viewer.querySelector('[data-viewer-reset]').addEventListener('click',() => {
+      dimensions = false; points = true; closeHelp(); closeCaption(); model.resetTurntableRotation(); setOrbit(initialOrbit,null); syncOverlays();
+    });
+    powerButton.addEventListener('click',() => {
+      if (!lighting) return;
+      power = !power; lighting.setEnabled(power); stage.classList.toggle('has-power',power); powerButton.setAttribute('aria-pressed',String(power));
+      powerButton.querySelector('span').textContent = power ? '전원 끄기' : '전원 켜기'; powerButton.querySelector('b').textContent = power ? 'ON' : 'OFF'; lightViewButton.hidden = !power;
+      status.textContent = power ? '조명과 표시창이 켜진 모습을 확인해 보세요.' : '3D 제품을 자유롭게 돌려보세요.'; closeCaption();
+    });
+    lightViewButton.addEventListener('click',() => { closeCaption(); lighting?.zoomToLight(); });
+    caption.querySelector('button').addEventListener('click',() => { const previous = selectedPoint; closeCaption(); hotspots[previous]?.focus(); });
+    helpButton.addEventListener('click',() => { closeCaption(); help.hidden = !help.hidden; helpButton.setAttribute('aria-expanded',String(!help.hidden)); });
+    document.addEventListener('click',event => { if (!help.contains(event.target) && !helpButton.contains(event.target)) closeHelp(); });
+    stage.addEventListener('keydown',event => {
+      if (event.key !== 'Escape') return;
+      if (!help.hidden) { closeHelp(); helpButton.focus(); }
+      else if (!caption.hidden) { const previous = selectedPoint; closeCaption(); hotspots[previous]?.focus(); }
+    });
+    function syncFullscreen() {
+      const expanded = document.fullscreenElement === stage || !!fallbackDialog?.open; stage.classList.toggle('is-expanded',expanded);
+      // Keep model gestures local in both inline and expanded views.
+      model.setAttribute('touch-action','none');
+      fullscreenButton.setAttribute('aria-label',expanded ? '전체 화면 닫기' : '전체 화면으로 보기'); fullscreenButton.title = expanded ? '전체 화면 닫기' : '전체 화면으로 보기';
+      fullscreenButton.querySelector('svg').innerHTML = expanded ? '<path d="m6 6 12 12M6 18 18 6"/>' : '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>'; refresh();
+    }
+    function openFallback() {
+      fallbackDialog = document.createElement('dialog'); fallbackDialog.className = 'spec-3d spec-3d-fallback'; fallbackDialog.classList.toggle('is-ready',loaded); fallbackDialog.setAttribute('aria-label','제품 3D 전체 화면');
+      placeholder = document.createComment('3D fullscreen return position'); stage.before(placeholder); document.body.append(fallbackDialog); fallbackDialog.append(stage);
+      savedOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+      fallbackDialog.addEventListener('close',() => {
+        placeholder.replaceWith(stage); fallbackDialog.remove(); fallbackDialog = null; document.body.style.overflow = savedOverflow; syncFullscreen(); fullscreenButton.focus();
+      },{once:true});
+      fallbackDialog.showModal(); syncFullscreen();
+    }
+    fullscreenButton.addEventListener('click',async () => {
+      closeHelp();
+      if (fallbackDialog?.open) { fallbackDialog.close(); return; }
+      if (document.fullscreenElement === stage) { await document.exitFullscreen(); return; }
+      try { if (!stage.requestFullscreen) { openFallback(); return; } await stage.requestFullscreen(); }
+      catch { openFallback(); }
+    });
+    document.addEventListener('fullscreenchange',syncFullscreen); new ResizeObserver(refresh).observe(model);
   });
 })();

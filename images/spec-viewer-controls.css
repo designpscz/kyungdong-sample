@@ -1,0 +1,95 @@
+/* Shared 3D controls for desktop, mobile and fullscreen. */
+.spec-3d { --spec-accent: #159b92; --spec-accent-dark: #087d76; }
+.spec-3d [hidden] { display: none !important; }
+.spec-3d-stage { isolation: isolate; }
+.spec-3d .spec-model { height: calc(100% - 96px); }
+.spec-3d .spec-3d-toolbar { z-index: 5; gap: 6px; padding: 6px; border: 1px solid #eef0f2; }
+.spec-3d-views, .spec-3d-options { display: flex; align-items: center; gap: 5px; }
+.spec-3d .spec-3d-toolbar button { flex-direction: row; gap: 6px; height: 38px; min-width: 38px; padding: 0 10px; font-size: 11px; white-space: nowrap; }
+.spec-3d .spec-3d-toolbar svg { width: 15px; height: 15px; }
+.spec-3d .spec-3d-toolbar .spec-3d-icon { width: 38px; padding: 0; }
+.spec-3d .spec-3d-toolbar button[aria-pressed="true"],
+.spec-3d .spec-3d-toolbar button[aria-expanded="true"] { border-color: var(--spec-accent); background: #eaf7f5; color: var(--spec-accent-dark); }
+.spec-3d button:focus-visible { outline: 2px solid var(--spec-accent); outline-offset: 3px; }
+.spec-3d .spec-3d-toolbar button:focus-visible { outline-color: var(--spec-accent); }
+.spec-3d .spec-3d-status { z-index: 2; }
+.spec-3d.is-ready .spec-3d-status { bottom: 74px; }
+.spec-3d-corner { position: absolute; z-index: 6; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.spec-3d-power-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.spec-3d-power, .spec-3d-fullscreen, .spec-3d-light-view { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; margin: 0; padding: 0 12px; border: 1px solid #e2e5e9; border-radius: 9px; background: #fffffff5; color: #60666e; font: inherit; font-size: 12px; line-height: 1.4; letter-spacing: 0; cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 15px #19243108; }
+.spec-3d-power:disabled { cursor: default; opacity: .45; }
+.spec-3d-power svg, .spec-3d-fullscreen svg { width: 17px; height: 17px; }
+.spec-3d-power b { padding: 2px 5px; border-radius: 4px; background: #f0f2f4; color: #818994; font-size: 10px; }
+.spec-3d-power[aria-pressed="true"] { border-color: #e8be67; background: #fff8e9; color: #9e6413; }
+.spec-3d-power[aria-pressed="true"] b { background: #ffe5a3; color: #985d0c; }
+.spec-3d-fullscreen { width: 40px; padding: 0; }
+.spec-3d-light-view { min-height: 30px; padding: 0 10px; font-size: 11px; }
+.spec-3d-stage.has-power, .spec-3d-stage.has-power .spec-model { background: #e5eaee; --poster-color: #e5eaee; }
+.spec-3d .spec-3d-help { z-index: 8; bottom: 96px; }
+.spec-3d-hotspot { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 1.5px solid var(--spec-accent); border-radius: 50%; background: #fffffff5; color: var(--spec-accent-dark); box-shadow: 0 2px 8px #00000024; font: inherit; font-size: 11px; font-weight: 700; line-height: 1; cursor: pointer; --min-hotspot-opacity: .22; --max-hotspot-opacity: 1; }
+.spec-3d-hotspot[aria-expanded="true"] { background: var(--spec-accent); color: #fff; }
+.spec-3d-hotspot:not([data-visible]) { pointer-events: none; }
+.spec-3d-caption { position: absolute; z-index: 7; top: 0; left: 0; width: 280px; max-width: calc(100% - 24px); padding: 14px 34px 14px 15px; border: 1px solid #dde4e7; border-radius: 12px; background: #fff; box-shadow: 0 7px 24px #19243124; text-align: left; letter-spacing: -.2px; line-height: 1.65; }
+.spec-3d-caption strong { display: block; margin-bottom: 5px; color: #263337; font-size: 13px; font-weight: 700; }
+.spec-3d-caption p { color: #606970; font-size: 12px; word-break: keep-all; }
+.spec-3d-caption-close { position: absolute; top: 4px; right: 4px; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: #727a83; cursor: pointer; }
+.spec-3d-caption-close svg { width: 14px; height: 14px; }
+.spec-3d-dimensions { position: absolute; z-index: 2; inset: 0 0 96px; width: 100%; height: calc(100% - 96px); overflow: hidden; pointer-events: none; }
+.spec-3d-dimensions line { stroke: #7c8790; stroke-width: 1; stroke-dasharray: 3 2; }
+.spec-3d-dimensions rect { fill: #ffffffed; stroke: #dce2e6; stroke-width: 1; }
+.spec-3d-dimensions text { fill: #52606a; font-family: inherit; font-size: 12px; letter-spacing: 0; }
+.spec-3d-dimensions .dim-value { font-weight: 700; fill: #26343b; }
+.spec-3d-dim-anchor { width: 0; height: 0; pointer-events: none; }
+.spec-3d-stage.is-expanded { width: 100%; height: 100dvh; border: 0; border-radius: 0; }
+.spec-3d-stage:fullscreen { width: 100%; height: 100dvh; background: #eef1f4; }
+.spec-3d-stage:fullscreen::backdrop { background: #eef1f4; }
+.spec-3d-stage.is-expanded .spec-model { height: calc(100% - 100px); background: #eef1f4; --poster-color: #eef1f4; }
+.spec-3d-stage.is-expanded.has-power .spec-model { background: #dfe5ea; --poster-color: #dfe5ea; }
+.spec-3d-stage.is-expanded .spec-3d-corner { top: 18px; right: 18px; }
+.spec-3d-stage.is-expanded .spec-3d-toolbar { bottom: 22px; }
+.spec-3d-stage.is-expanded .spec-3d-status { bottom: 78px; }
+.spec-3d-stage.is-expanded .spec-3d-dimensions { bottom: 100px; height: calc(100% - 100px); }
+.spec-3d.spec-3d-fallback { position: fixed; inset: 0; width: 100vw; max-width: none; height: 100dvh; max-height: none; padding: 0; margin: 0; border: 0; background: #eef1f4; }
+.spec-3d-fallback::backdrop { background: #eef1f4; }
+@media (max-width: 680px) {
+  .spec-3d .spec-3d-stage { height: max(500px, 65vw); }
+  .spec-3d .spec-model { margin-top: 80px; height: calc(100% - 224px); }
+  .spec-3d-hotspot { width: 20px; height: 20px; font-size: 10px; }
+  .spec-3d .spec-3d-toolbar { flex-wrap: wrap; justify-content: center; width: 290px; max-width: calc(100% - 20px); gap: 5px; padding: 6px; bottom: 14px; }
+  .spec-3d-views, .spec-3d-options { justify-content: center; gap: 4px; width: 100%; }
+  .spec-3d .spec-3d-toolbar button { height: 36px; min-width: 36px; padding: 0 8px; font-size: 11px; gap: 4px; }
+  .spec-3d .spec-3d-toolbar .spec-3d-icon { width: 36px; padding: 0; }
+  .spec-3d .spec-3d-toolbar svg { width: 14px; height: 14px; }
+  .spec-3d .spec-3d-divider { display: none; }
+  .spec-3d.is-ready .spec-3d-status { bottom: 108px; font-size: 11px; }
+  .spec-3d .spec-3d-help { bottom: 128px; right: 12px; padding: 14px; }
+  .spec-3d-corner { top: 12px; right: 12px; gap: 8px; }
+  .spec-3d-power { font-size: 11px; gap: 6px; padding: 0 9px; }
+  .spec-3d-dimensions { top: 80px; bottom: 144px; height: calc(100% - 224px); }
+  .spec-3d .spec-3d-stage.is-expanded { height: 100dvh; }
+  .spec-3d-stage.is-expanded .spec-model { margin-top: 0; height: calc(100% - 144px); }
+  .spec-3d-stage.is-expanded .spec-3d-dimensions { top: 0; bottom: 144px; height: calc(100% - 144px); }
+  .spec-3d-stage.is-expanded .spec-3d-toolbar { bottom: max(14px, env(safe-area-inset-bottom)); }
+  .spec-3d-stage.is-expanded .spec-3d-status { bottom: calc(108px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 360px) {
+  .spec-3d .spec-3d-toolbar button { padding: 0 6px; gap: 4px; }
+  .spec-3d-views, .spec-3d-options { gap: 4px; }
+}
+
+/* Expanded view keeps only the two inspection tools in its bottom toolbar. */
+.spec-3d-stage.is-expanded .spec-3d-views,
+.spec-3d-stage.is-expanded .spec-3d-divider,
+.spec-3d-stage.is-expanded [data-viewer-reset],
+.spec-3d-stage.is-expanded [data-viewer-help] { display: none; }
+.spec-3d .spec-3d-stage.is-expanded .spec-3d-toolbar { width: max-content; flex-wrap: nowrap; }
+.spec-3d-stage.is-expanded .spec-3d-options { width: auto; }
+.spec-3d-stage.is-expanded .spec-model { height: calc(100% - 100px); }
+.spec-3d-stage.is-expanded .spec-3d-dimensions { bottom: 100px; height: calc(100% - 100px); }
+.spec-3d-stage.is-expanded .spec-3d-status { bottom: calc(78px + env(safe-area-inset-bottom)); }
+
+/* The 3D viewport owns gestures in both inline and expanded modes. */
+.spec-3d-stage,
+.spec-3d .spec-model { touch-action: none; overscroll-behavior: contain; }
+.spec-3d-corner { pointer-events: none; }
+.spec-3d-corner button { pointer-events: auto; }
