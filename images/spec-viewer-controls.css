@@ -1,6 +1,5 @@
 /* Shared 3D controls for desktop, mobile and fullscreen. */
-.spec-3d { --spec-accent: #159b92; --spec-accent-dark: #087d76; --spec-edge: 18px; background: #fff; }
-.spec-3d.has-power { background: #e5eaee; }
+.spec-3d { --spec-accent: #159b92; --spec-accent-dark: #087d76; --spec-edge: 18px; }
 .spec-3d .spec-3d-stage { height: 620px; }
 .spec-3d .spec-3d-intro { position: absolute; z-index: 3; top: var(--spec-edge); left: 18px; max-width: 260px; margin: 0; pointer-events: none; }
 .spec-3d .spec-3d-title { margin-bottom: 8px; }
