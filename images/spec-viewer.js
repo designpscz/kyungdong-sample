@@ -65,7 +65,11 @@
       const fovDegrees = view.fov || parseFloat(initialFov), fov = fovDegrees * Math.PI / 180;
       const span = Math.max(size.x * view.width / aspect, size.y * view.height);
       const radius = span / (2 * Math.tan(fov / 2) * .76);
-      const target = view.target.map((fraction, i) => center[axis[i]] + fraction * size[axis[i]]);
+      // Move the close-up slightly down the screen, including underside views.
+      const [theta, phi] = feature[4].split(' ').slice(0,2).map(value => parseFloat(value) * Math.PI / 180);
+      const up = [-Math.cos(phi)*Math.sin(theta), Math.sin(phi), -Math.cos(phi)*Math.cos(theta)];
+      const offset = span / .76 * Math.min(32,model.clientHeight*.05) / model.clientHeight;
+      const target = view.target.map((fraction, i) => center[axis[i]] + fraction * size[axis[i]] + up[i]*offset);
       detailFocus = {target, lastSpan: null, startSpan: null, returnSpan: Math.max(size.y, size.x / aspect) / 1.4};
       model.cameraTarget = target.map(value => value + 'm').join(' ');
       model.cameraOrbit = feature[4].replace('auto', radius + 'm');
