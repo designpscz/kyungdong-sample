@@ -11,12 +11,12 @@
   ];
   // Frame the actual part, independently of the raised number markers.
   const featureViews = [
-    {target: [0, -.444, .5], width: .7, height: .16, fov: 20},
+    {target: [0, -.444, .5], width: .7, height: .16, fov: 20, controlPanel: true},
     {target: [0, -.5, 0], width: 1.05, height: .55},
     {target: [0, .05, 0], width: 1.1, height: .72},
     {target: [.38, -.5, 0], width: .48, height: .42},
-    {target: [0, -.444, .5], width: .7, height: .16, fov: 20},
-    {target: [0, -.444, .5], width: .7, height: .16, fov: 20}
+    {target: [0, -.444, .5], width: .7, height: .16, fov: 20, controlPanel: true},
+    {target: [0, -.444, .5], width: .7, height: .16, fov: 20, controlPanel: true}
   ];
   const axis = ['x', 'y', 'z'];
   const clamp = (value, min, max) => Math.max(min, Math.min(Math.max(min, max), value));
@@ -65,10 +65,10 @@
       const fovDegrees = view.fov || parseFloat(initialFov), fov = fovDegrees * Math.PI / 180;
       const span = Math.max(size.x * view.width / aspect, size.y * view.height);
       const radius = span / (2 * Math.tan(fov / 2) * .76);
-      // Move the close-up slightly down the screen, including underside views.
+      // Leave more room above the display for its point captions.
       const [theta, phi] = feature[4].split(' ').slice(0,2).map(value => parseFloat(value) * Math.PI / 180);
       const up = [-Math.cos(phi)*Math.sin(theta), Math.sin(phi), -Math.cos(phi)*Math.cos(theta)];
-      const offset = span / .76 * Math.min(32,model.clientHeight*.05) / model.clientHeight;
+      const offset = view.controlPanel ? span / .76 * Math.min(100,model.clientHeight*.16) / model.clientHeight : 0;
       const target = view.target.map((fraction, i) => center[axis[i]] + fraction * size[axis[i]] + up[i]*offset);
       detailFocus = {target, lastSpan: null, startSpan: null, returnSpan: Math.max(size.y, size.x / aspect) / 1.4};
       model.cameraTarget = target.map(value => value + 'm').join(' ');
@@ -142,6 +142,11 @@
         const anchor = document.createElement('span'); anchor.slot = 'hotspot-dimension-'+index;
         anchor.className = 'spec-3d-dim-anchor'; anchor.dataset.position = position.join(' '); anchor.dataset.normal = '0 0 1'; model.append(anchor);
       });
+      // Project the display's full bounds so captions can avoid covering it.
+      [[-.29,-.5],[.29,-.5],[-.29,-.39],[.29,-.39]].forEach(([x,y],index) => {
+        const anchor = document.createElement('span'); anchor.slot = 'hotspot-panel-'+index;
+        anchor.className = 'spec-3d-dim-anchor'; anchor.dataset.position = [c.x+w*x,c.y+h*y,max.z].join(' '); anchor.dataset.normal = '0 0 1'; model.append(anchor);
+      });
       return {positions, lines, min, max, k};
     }
     function dimensionCamera() {
@@ -209,6 +214,24 @@
       const boxHeight = caption.offsetHeight, gap = 20; let x = projected.x+gap, y = projected.y-26;
       if (x+maxWidth > width-12) x = projected.x-maxWidth-gap;
       if (x < 12) { x = projected.x-maxWidth/2; y = projected.y+gap; if (y+boxHeight > height-12) y = projected.y-boxHeight-gap; }
+      x = clamp(x,12,width-maxWidth-12); y = clamp(y,12,height-boxHeight-12);
+      if (featureViews[selectedPoint].controlPanel) {
+        const corners = [0,1,2,3].map(i => model.queryHotspot('hotspot-panel-'+i)?.canvasPosition);
+        if (corners.every(p => p && Number.isFinite(p.x) && Number.isFinite(p.y))) {
+          const panel = {left: Math.min(...corners.map(p=>p.x))-8, right: Math.max(...corners.map(p=>p.x))+8, top: Math.min(...corners.map(p=>p.y))-8, bottom: Math.max(...corners.map(p=>p.y))+8};
+          const overlap = (a,b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+          const box = (left,top) => ({left,right:left+maxWidth,top,bottom:top+boxHeight});
+          if (overlap(box(x,y),panel)) {
+            const r = model.getBoundingClientRect(), controls = stage.querySelector('.spec-3d-corner').getBoundingClientRect();
+            const corner = {left:controls.left-r.left-8,right:controls.right-r.left+8,top:controls.top-r.top-8,bottom:controls.bottom-r.top+8};
+            const above = Math.min(panel.top-14,projected.y-20)-boxHeight;
+            const leftOfControls = clamp(corner.left-maxWidth-8,12,width-maxWidth-12);
+            const candidates = [[x,above],[leftOfControls,above],[x,panel.bottom+14],[panel.left-maxWidth-14,y],[panel.right+14,y]];
+            const clear = candidates.find(([left,top]) => left>=12 && left+maxWidth<=width-12 && top>=12 && top+boxHeight<=height-12 && !overlap(box(left,top),panel) && !overlap(box(left,top),corner));
+            if (clear) [x,y] = clear;
+          }
+        }
+      }
       const offsetTop = model.getBoundingClientRect().top-stage.getBoundingClientRect().top;
       caption.style.left = clamp(x,12,width-maxWidth-12)+'px'; caption.style.top = (clamp(y,12,height-boxHeight-12)+offsetTop)+'px'; caption.style.visibility = 'visible';
     }
