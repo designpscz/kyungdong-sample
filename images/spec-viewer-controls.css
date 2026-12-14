@@ -83,13 +83,14 @@
   .spec-3d-views, .spec-3d-options { gap: 4px; }
 }
 
-/* Keep only dimensions and feature points in every bottom toolbar. */
+/* Keep the two inspection tools below power in the corner controls. */
 .spec-3d .spec-3d-views,
 .spec-3d .spec-3d-divider,
 .spec-3d [data-viewer-reset],
 .spec-3d [data-viewer-help] { display: none; }
 .spec-3d .spec-3d-toolbar { width: max-content; flex-wrap: nowrap; }
 .spec-3d .spec-3d-options { width: auto; }
+.spec-3d .spec-3d-corner .spec-3d-toolbar { position: static; inset: auto; transform: none; margin: 0; max-width: none; flex-shrink: 0; }
 .spec-3d-stage.is-expanded .spec-3d-status { bottom: calc(78px + env(safe-area-inset-bottom)); }
 
 /* The 3D viewport owns gestures in both inline and expanded modes. */
