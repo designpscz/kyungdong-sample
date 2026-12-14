@@ -9,6 +9,15 @@
     ['터치 조작 · 필터 세척 알림', '자동모드와 자주 쓰는 기능을 터치로 조작하고, 필터 세척 알림으로 관리 시점을 확인할 수 있습니다.', [.19, -.38, .5], [0, 0, 1], '0deg 90deg auto'],
     ['나비엔 스마트 앱', '스마트 앱에서 전원·풍량·조명을 제어하고 인덕션 연동을 설정할 수 있습니다. 연결 가능한 인덕션 모델도 앱에서 확인할 수 있습니다.', [-.19, -.38, .5], [0, 0, 1], '0deg 90deg auto']
   ];
+  // Frame the actual part, independently of the raised number markers.
+  const featureViews = [
+    {target: [0, -.444, .5], width: .7, height: .16, fov: 20},
+    {target: [0, -.5, 0], width: 1.05, height: .55},
+    {target: [0, .05, 0], width: 1.1, height: .72},
+    {target: [.38, -.5, 0], width: .48, height: .42},
+    {target: [0, -.444, .5], width: .7, height: .16, fov: 20},
+    {target: [0, -.444, .5], width: .7, height: .16, fov: 20}
+  ];
   const axis = ['x', 'y', 'z'];
   const clamp = (value, min, max) => Math.max(min, Math.min(Math.max(min, max), value));
   document.querySelectorAll('.spec-3d').forEach(function (viewer) {
@@ -49,6 +58,17 @@
       model.fieldOfView = initialFov;
       selectAngle(button); lighting?.showContext(!orbit.includes('160deg'));
     }
+    function focusFeature(feature, index) {
+      const view = featureViews[index], aspect = model.clientWidth / model.clientHeight;
+      const fovDegrees = view.fov || parseFloat(initialFov), fov = fovDegrees * Math.PI / 180;
+      const span = Math.max(size.x * view.width / aspect, size.y * view.height);
+      const radius = span / (2 * Math.tan(fov / 2) * .76);
+      model.cameraTarget = view.target.map((fraction, i) => (center[axis[i]] + fraction * size[axis[i]]) + 'm').join(' ');
+      model.cameraOrbit = feature[4].replace('auto', radius + 'm');
+      model.fieldOfView = fovDegrees + 'deg';
+      selectAngle(angles.find(item => item.dataset.orbit === feature[4]));
+      lighting?.showContext(!feature[4].includes('160deg'));
+    }
     function closeCaption() {
       selectedPoint = -1; caption.hidden = true;
       hotspots.forEach(button => { button.setAttribute('aria-expanded', 'false'); button.removeAttribute('aria-describedby'); });
@@ -77,7 +97,7 @@
           button.setAttribute('aria-expanded', 'true'); button.setAttribute('aria-describedby', caption.id);
           caption.querySelector('strong').textContent = (index + 1) + '. ' + feature[0];
           caption.querySelector('p').textContent = feature[1]; caption.hidden = false;
-          setOrbit(feature[4], angles.find(item => item.dataset.orbit === feature[4])); refresh();
+          focusFeature(feature, index); refresh();
         });
         model.append(button); hotspots.push(button);
       });
@@ -156,15 +176,11 @@
     }
     function positionCaption() {
       if (selectedPoint < 0 || caption.hidden) return;
-      const projected = model.queryHotspot('hotspot-feature-'+selectedPoint)?.canvasPosition;
       const width = model.clientWidth, height = model.clientHeight;
-      if (!projected || projected.x < 0 || projected.x > width || projected.y < 0 || projected.y > height) { caption.style.visibility = 'hidden'; return; }
       const maxWidth = Math.min(280,width-24); caption.style.width = maxWidth+'px';
-      const boxHeight = caption.offsetHeight, gap = 20; let x = projected.x+gap, y = projected.y-26;
-      if (x+maxWidth > width-12) x = projected.x-maxWidth-gap;
-      if (x < 12) { x = projected.x-maxWidth/2; y = projected.y+gap; if (y+boxHeight > height-12) y = projected.y-boxHeight-gap; }
       const offsetTop = model.getBoundingClientRect().top-stage.getBoundingClientRect().top;
-      caption.style.left = clamp(x,12,width-maxWidth-12)+'px'; caption.style.top = (clamp(y,12,height-boxHeight-12)+offsetTop)+'px'; caption.style.visibility = 'visible';
+      caption.style.left = (width-maxWidth)/2+'px';
+      caption.style.top = (height-caption.offsetHeight-16+offsetTop)+'px'; caption.style.visibility = 'visible';
     }
     function refresh() {
       cancelAnimationFrame(overlayFrame); overlayFrame = requestAnimationFrame(() => { drawDimensions(); positionCaption(); });
