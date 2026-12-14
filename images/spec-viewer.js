@@ -172,15 +172,15 @@
     async function setReady() {
       if (loaded) return;
       loaded = true; size = model.getDimensions(); center = model.getBoundingBoxCenter();
-      viewer.classList.add('is-ready'); fallbackDialog?.classList.add('is-ready'); status.textContent = '3D 제품을 자유롭게 돌려보세요.';
+      viewer.classList.add('is-ready'); fallbackDialog?.classList.add('is-ready'); status.textContent = ''; status.hidden = true;
       viewer.querySelectorAll('[data-orbit], [data-viewer-reset], [data-viewer-points], [data-viewer-dimensions]').forEach(button => { button.disabled = false; });
       makeHotspots(); guides = buildGuides(); refresh();
       try { lighting = await window.createSpecPowerPreview(model,size,center); lighting.setEnabled(false); powerButton.disabled = false; }
-      catch (error) { status.textContent = '3D 제품을 돌려보세요. 조명 미리보기를 준비하지 못했습니다.'; console.warn('3D lighting preview:',error.message); }
+      catch (error) { status.textContent = '조명 미리보기를 준비하지 못했습니다.'; status.hidden = false; console.warn('3D lighting preview:',error.message); }
     }
     model.addEventListener('load',setReady); if (model.loaded) setReady();
     model.addEventListener('error',() => {
-      loaded = false; viewer.classList.remove('is-ready'); closeCaption(); status.textContent = '3D 제품을 불러오지 못했습니다. 페이지를 새로고침해 주세요.';
+      loaded = false; viewer.classList.remove('is-ready'); closeCaption(); status.textContent = '3D 제품을 불러오지 못했습니다. 페이지를 새로고침해 주세요.'; status.hidden = false;
       viewer.querySelectorAll('[data-orbit], [data-viewer-reset], [data-viewer-points], [data-viewer-dimensions], [data-viewer-power]').forEach(button => { button.disabled = true; });
     });
     model.addEventListener('camera-change',event => {
@@ -198,7 +198,7 @@
       if (!lighting) return;
       power = !power; lighting.setEnabled(power); stage.classList.toggle('has-power',power); viewer.classList.toggle('has-power',power); powerButton.setAttribute('aria-pressed',String(power));
       powerButton.querySelector('span').textContent = power ? '전원 끄기' : '전원 켜기'; powerButton.querySelector('b').textContent = power ? 'ON' : 'OFF';
-      status.textContent = power ? '조명과 표시창이 켜진 모습을 확인해 보세요.' : '3D 제품을 자유롭게 돌려보세요.'; closeCaption();
+      closeCaption();
     });
     caption.querySelector('button').addEventListener('click',() => { const previous = selectedPoint; closeCaption(); hotspots[previous]?.focus(); });
     helpButton.addEventListener('click',() => { closeCaption(); help.hidden = !help.hidden; helpButton.setAttribute('aria-expanded',String(!help.hidden)); });
