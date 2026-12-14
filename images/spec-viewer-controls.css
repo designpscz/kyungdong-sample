@@ -20,10 +20,7 @@
 .spec-3d .spec-3d-toolbar button:focus-visible { outline-color: var(--spec-accent); }
 .spec-3d .spec-3d-status { z-index: 2; }
 .spec-3d.is-ready .spec-3d-status { bottom: 74px; }
-.spec-3d-corner { position: absolute; z-index: 6; top: 16px; right: 16px; display: grid; grid-template-columns: auto auto; align-items: start; justify-items: end; gap: 8px; }
-.spec-3d-corner .spec-3d-fullscreen { grid-column: 1; grid-row: 1; }
-.spec-3d-corner .spec-3d-power-controls { grid-column: 2; grid-row: 1; }
-.spec-3d-corner .spec-3d-toolbar { grid-column: 2; grid-row: 2; }
+.spec-3d-corner { position: absolute; z-index: 6; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .spec-3d-power-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .spec-3d-power, .spec-3d-fullscreen { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; margin: 0; padding: 0 12px; border: 1px solid #e2e5e9; border-radius: 9px; background: #fffffff5; color: #60666e; font: inherit; font-size: 12px; line-height: 1.4; letter-spacing: 0; cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 15px #19243108; }
 .spec-3d-power:disabled { cursor: default; opacity: .45; }
@@ -86,7 +83,7 @@
   .spec-3d-views, .spec-3d-options { gap: 4px; }
 }
 
-/* Keep the two inspection tools below power in the corner controls. */
+/* Stack fullscreen, inspection tools and power in the corner controls. */
 .spec-3d .spec-3d-views,
 .spec-3d .spec-3d-divider,
 .spec-3d [data-viewer-reset],

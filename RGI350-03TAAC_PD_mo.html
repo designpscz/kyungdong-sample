@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RGI350-03TAAC</title>
   <link rel="stylesheet" href="./css/page_mo.css?v=20261211-features">
-  <link rel="stylesheet" href="./images/spec-viewer-controls.css?v=20261214-power-top">
+  <link rel="stylesheet" href="./images/spec-viewer-controls.css?v=20261214-control-order">
   <script src="./images/model-viewer.min.js?v=20261211-features" defer></script>
   <script src="./images/spec-viewer-effects.js?v=20261211-remove-light-view" defer></script>
   <script src="./images/spec-viewer.js?v=20261214-exterior-points" defer></script>
@@ -646,9 +646,6 @@
                             <svg class="spec-3d-dimensions" aria-hidden="true"></svg>
                             <div class="spec-3d-corner">
                               <button class="spec-3d-fullscreen" type="button" data-viewer-fullscreen aria-label="전체 화면으로 보기" title="전체 화면으로 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button>
-                              <div class="spec-3d-power-controls">
-                                <button class="spec-3d-power" type="button" data-viewer-power aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg><span>전원 켜기</span><b>OFF</b></button>
-                              </div>
                               <div class="spec-3d-toolbar" role="group" aria-label="3D 제품 보기 설정">
                               <div class="spec-3d-views" role="group" aria-label="제품 각도">
                               <button class="spec-3d-angle" type="button" data-orbit="0deg 90deg auto" aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1"/><path d="M6 17h12M10 19h4"/></svg><span>정면</span></button>
@@ -664,6 +661,9 @@
                               <button class="spec-3d-icon" type="button" data-viewer-help aria-label="조작 방법" aria-controls="spec-3d-help" aria-expanded="false" title="조작 방법"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></svg></button>
                               </div>
                             </div>
+                              <div class="spec-3d-power-controls">
+                                <button class="spec-3d-power" type="button" data-viewer-power aria-pressed="false" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></svg><span>전원 켜기</span><b>OFF</b></button>
+                              </div>
                             </div>
                             <div class="spec-3d-caption" id="spec-3d-caption" role="note" aria-live="polite" hidden>
                               <button class="spec-3d-caption-close" type="button" aria-label="포인트 설명 닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
