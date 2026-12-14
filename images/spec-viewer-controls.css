@@ -22,14 +22,13 @@
 .spec-3d.is-ready .spec-3d-status { bottom: 74px; }
 .spec-3d-corner { position: absolute; z-index: 6; top: 16px; right: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .spec-3d-power-controls { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
-.spec-3d-power, .spec-3d-fullscreen, .spec-3d-light-view { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; margin: 0; padding: 0 12px; border: 1px solid #e2e5e9; border-radius: 9px; background: #fffffff5; color: #60666e; font: inherit; font-size: 12px; line-height: 1.4; letter-spacing: 0; cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 15px #19243108; }
+.spec-3d-power, .spec-3d-fullscreen { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; margin: 0; padding: 0 12px; border: 1px solid #e2e5e9; border-radius: 9px; background: #fffffff5; color: #60666e; font: inherit; font-size: 12px; line-height: 1.4; letter-spacing: 0; cursor: pointer; touch-action: manipulation; box-shadow: 0 3px 15px #19243108; }
 .spec-3d-power:disabled { cursor: default; opacity: .45; }
 .spec-3d-power svg, .spec-3d-fullscreen svg { width: 17px; height: 17px; }
 .spec-3d-power b { padding: 2px 5px; border-radius: 4px; background: #f0f2f4; color: #818994; font-size: 10px; }
 .spec-3d-power[aria-pressed="true"] { border-color: #e8be67; background: #fff8e9; color: #9e6413; }
 .spec-3d-power[aria-pressed="true"] b { background: #ffe5a3; color: #985d0c; }
 .spec-3d-fullscreen { width: 40px; padding: 0; }
-.spec-3d-light-view { min-height: 30px; padding: 0 10px; font-size: 11px; }
 .spec-3d-stage.has-power, .spec-3d-stage.has-power .spec-model { background: #e5eaee; --poster-color: #e5eaee; }
 .spec-3d .spec-3d-help { z-index: 8; bottom: 96px; }
 .spec-3d-hotspot { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0; border: 1.5px solid var(--spec-accent); border-radius: 50%; background: #fffffff5; color: var(--spec-accent-dark); box-shadow: 0 2px 8px #00000024; font: inherit; font-size: 11px; font-weight: 700; line-height: 1; cursor: pointer; --min-hotspot-opacity: .22; --max-hotspot-opacity: 1; }
@@ -71,7 +70,7 @@
   .spec-3d .spec-3d-toolbar .spec-3d-icon { width: 36px; padding: 0; }
   .spec-3d .spec-3d-toolbar svg { width: 14px; height: 14px; }
   .spec-3d .spec-3d-divider { display: none; }
-  .spec-3d.is-ready .spec-3d-status { bottom: 108px; font-size: 11px; }
+  .spec-3d.is-ready .spec-3d-status { bottom: 70px; font-size: 11px; }
   .spec-3d .spec-3d-help { bottom: 128px; right: 12px; padding: 14px; }
   .spec-3d-corner { top: 132px; right: 14px; gap: 8px; }
   .spec-3d-power { font-size: 11px; gap: 6px; padding: 0 9px; }
@@ -84,13 +83,13 @@
   .spec-3d-views, .spec-3d-options { gap: 4px; }
 }
 
-/* Expanded view keeps only the two inspection tools in its bottom toolbar. */
-.spec-3d-stage.is-expanded .spec-3d-views,
-.spec-3d-stage.is-expanded .spec-3d-divider,
-.spec-3d-stage.is-expanded [data-viewer-reset],
-.spec-3d-stage.is-expanded [data-viewer-help] { display: none; }
-.spec-3d .spec-3d-stage.is-expanded .spec-3d-toolbar { width: max-content; flex-wrap: nowrap; }
-.spec-3d-stage.is-expanded .spec-3d-options { width: auto; }
+/* Keep only dimensions and feature points in every bottom toolbar. */
+.spec-3d .spec-3d-views,
+.spec-3d .spec-3d-divider,
+.spec-3d [data-viewer-reset],
+.spec-3d [data-viewer-help] { display: none; }
+.spec-3d .spec-3d-toolbar { width: max-content; flex-wrap: nowrap; }
+.spec-3d .spec-3d-options { width: auto; }
 .spec-3d-stage.is-expanded .spec-3d-status { bottom: calc(78px + env(safe-area-inset-bottom)); }
 
 /* The 3D viewport owns gestures in both inline and expanded modes. */

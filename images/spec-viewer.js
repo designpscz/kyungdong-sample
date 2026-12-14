@@ -21,7 +21,6 @@
     const dimensionsButton = viewer.querySelector('[data-viewer-dimensions]');
     const pointsButton = viewer.querySelector('[data-viewer-points]');
     const powerButton = viewer.querySelector('[data-viewer-power]');
-    const lightViewButton = viewer.querySelector('[data-viewer-light-view]');
     const fullscreenButton = viewer.querySelector('[data-viewer-fullscreen]');
     const helpButton = viewer.querySelector('[data-viewer-help]');
     const help = viewer.querySelector('.spec-3d-help');
@@ -199,10 +198,9 @@
     powerButton.addEventListener('click',() => {
       if (!lighting) return;
       power = !power; lighting.setEnabled(power); stage.classList.toggle('has-power',power); viewer.classList.toggle('has-power',power); powerButton.setAttribute('aria-pressed',String(power));
-      powerButton.querySelector('span').textContent = power ? '전원 끄기' : '전원 켜기'; powerButton.querySelector('b').textContent = power ? 'ON' : 'OFF'; lightViewButton.hidden = !power;
+      powerButton.querySelector('span').textContent = power ? '전원 끄기' : '전원 켜기'; powerButton.querySelector('b').textContent = power ? 'ON' : 'OFF';
       status.textContent = power ? '조명과 표시창이 켜진 모습을 확인해 보세요.' : '3D 제품을 자유롭게 돌려보세요.'; closeCaption();
     });
-    lightViewButton.addEventListener('click',() => { closeCaption(); lighting?.zoomToLight(); });
     caption.querySelector('button').addEventListener('click',() => { const previous = selectedPoint; closeCaption(); hotspots[previous]?.focus(); });
     helpButton.addEventListener('click',() => { closeCaption(); help.hidden = !help.hidden; helpButton.setAttribute('aria-expanded',String(!help.hidden)); });
     document.addEventListener('click',event => { if (!help.contains(event.target) && !helpButton.contains(event.target)) closeHelp(); });

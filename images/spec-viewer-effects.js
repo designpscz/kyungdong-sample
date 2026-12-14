@@ -3,7 +3,6 @@ window.SpecViewerLightRig=class {
   constructor(viewer,size,center){
     this.viewer=viewer;
     this.api=window.SpecViewerThree;this.scene=this.api.getScene(viewer);
-    this.overviewRadius=viewer.getCameraOrbit().radius*2.1;
     const T=this.api,{x:w,y:h,z:d}=size,c=center,minY=c.y-h/2;
     this.gap=w*1.45;
     this.floorY=minY-this.gap;this.height=h+this.gap;this.center=c;
@@ -86,12 +85,6 @@ window.SpecViewerLightRig=class {
   setEnabled(on){
     this.enabled=on;this.shown=this.shown||on;this.root.visible=on;this.scene.queueRender();
   }
-  zoomToLight(){
-    const orbit=this.viewer.getCameraOrbit(),radius=Math.max(orbit.radius,this.overviewRadius);
-    // This explicit action only zooms out. Never move the orbit center or change angles.
-    // Keep the shared zoom-out limit when opening the lighting overview.
-    this.viewer.cameraOrbit=`${orbit.theta*180/Math.PI}deg ${orbit.phi*180/Math.PI}deg ${radius}m`;
-  }
   showContext(visible){this.root.visible=this.enabled&&visible;this.scene.queueRender();}
   dispose(){
     this.disposed=true;this.root.removeFromParent();
@@ -149,7 +142,6 @@ window.createSpecPowerPreview = async function (model, size, center) {
       panel.emissiveTexture.setTexture(enabled ? panelOn : panelOff);
       light.setEnabled(enabled);
     },
-    showContext(visible) { light.showContext(visible); },
-    zoomToLight() { light.zoomToLight(); }
+    showContext(visible) { light.showContext(visible); }
   };
 };
