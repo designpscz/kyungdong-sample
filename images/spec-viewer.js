@@ -176,11 +176,15 @@
     }
     function positionCaption() {
       if (selectedPoint < 0 || caption.hidden) return;
+      const projected = model.queryHotspot('hotspot-feature-'+selectedPoint)?.canvasPosition;
       const width = model.clientWidth, height = model.clientHeight;
+      if (!projected || projected.x < 0 || projected.x > width || projected.y < 0 || projected.y > height) { caption.style.visibility = 'hidden'; return; }
       const maxWidth = Math.min(280,width-24); caption.style.width = maxWidth+'px';
+      const boxHeight = caption.offsetHeight, gap = 20; let x = projected.x+gap, y = projected.y-26;
+      if (x+maxWidth > width-12) x = projected.x-maxWidth-gap;
+      if (x < 12) { x = projected.x-maxWidth/2; y = projected.y+gap; if (y+boxHeight > height-12) y = projected.y-boxHeight-gap; }
       const offsetTop = model.getBoundingClientRect().top-stage.getBoundingClientRect().top;
-      caption.style.left = (width-maxWidth)/2+'px';
-      caption.style.top = (height-caption.offsetHeight-16+offsetTop)+'px'; caption.style.visibility = 'visible';
+      caption.style.left = clamp(x,12,width-maxWidth-12)+'px'; caption.style.top = (clamp(y,12,height-boxHeight-12)+offsetTop)+'px'; caption.style.visibility = 'visible';
     }
     function refresh() {
       cancelAnimationFrame(overlayFrame); overlayFrame = requestAnimationFrame(() => { drawDimensions(); positionCaption(); });
