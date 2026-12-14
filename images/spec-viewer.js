@@ -2,21 +2,21 @@
   'use strict';
   // Mark exterior parts visible in the model; omit concealed internal components.
   const features = [
-    ['인덕션 자동 연동', '연동이 지원되는 나비엔 매직 인덕션과 연결하면 후드와 조명이 켜지고, 화력에 맞춰 풍량을 조절합니다. 조리 후 남은 냄새와 연기도 관리합니다.', [0, -.38, .5], [0, 0, 1], '0deg 90deg auto'],
+    ['인덕션 자동 연동', '연동이 지원되는 나비엔 매직 인덕션과 연결하면 후드와 조명이 켜지고, 화력에 맞춰 풍량을 조절합니다. 조리 후 남은 냄새와 연기도 관리합니다.', [0, -.39, .5], [0, 0, 1], '0deg 90deg auto'],
     ['하단 필터망', '조리 중 발생하는 기름 입자를 걸러주는 하단 필터망입니다. 제품을 아래쪽으로 돌려 형태와 위치를 확인해 보세요.', [0, -.5, -.12], [0, -1, 0], '0deg 160deg auto'],
     ['모던한 아일랜드 디자인', '아일랜드 주방에 어울리는 스테인리스 스틸 디자인. 조리 공간 바로 위에서 연기와 냄새를 흡입합니다.', [.5, .18, .13], [1, 0, 0], '90deg 90deg auto'],
     ['밝은 LED 조명', '밝은 LED 램프로 조리 공간을 밝혀 요리하는 동안 시야를 확보해 줍니다. 전원 버튼으로 조명이 켜진 모습을 확인해 보세요.', [.43, -.5, 0], [0, -1, 0], '0deg 160deg auto'],
-    ['터치 조작 · 필터 세척 알림', '자동모드와 자주 쓰는 기능을 터치로 조작하고, 필터 세척 알림으로 관리 시점을 확인할 수 있습니다.', [.19, -.38, .5], [0, 0, 1], '0deg 90deg auto'],
-    ['나비엔 스마트 앱', '스마트 앱에서 전원·풍량·조명을 제어하고 인덕션 연동을 설정할 수 있습니다. 연결 가능한 인덕션 모델도 앱에서 확인할 수 있습니다.', [-.19, -.38, .5], [0, 0, 1], '0deg 90deg auto']
+    ['터치 조작 · 필터 세척 알림', '자동모드와 자주 쓰는 기능을 터치로 조작하고, 필터 세척 알림으로 관리 시점을 확인할 수 있습니다.', [.19, -.39, .5], [0, 0, 1], '0deg 90deg auto'],
+    ['나비엔 스마트 앱', '스마트 앱에서 전원·풍량·조명을 제어하고 인덕션 연동을 설정할 수 있습니다. 연결 가능한 인덕션 모델도 앱에서 확인할 수 있습니다.', [-.19, -.39, .5], [0, 0, 1], '0deg 90deg auto']
   ];
   // Frame the actual part, independently of the raised number markers.
   const featureViews = [
-    {target: [0, -.444, .5], width: .7, height: .16, fov: 20, controlPanel: true},
+    {target: [0, -.444, .5], fov: 12, controlPanel: true},
     {target: [0, -.5, 0], width: 1.05, height: .55},
     {target: [0, .05, 0], width: 1.1, height: .72},
     {target: [.38, -.5, 0], width: .48, height: .42},
-    {target: [0, -.444, .5], width: .7, height: .16, fov: 20, controlPanel: true},
-    {target: [0, -.444, .5], width: .7, height: .16, fov: 20, controlPanel: true}
+    {target: [0, -.444, .5], fov: 12, controlPanel: true},
+    {target: [0, -.444, .5], fov: 12, controlPanel: true}
   ];
   const axis = ['x', 'y', 'z'];
   const clamp = (value, min, max) => Math.max(min, Math.min(Math.max(min, max), value));
@@ -63,12 +63,15 @@
     function focusFeature(feature, index) {
       const view = featureViews[index], aspect = model.clientWidth / model.clientHeight;
       const fovDegrees = view.fov || parseFloat(initialFov), fov = fovDegrees * Math.PI / 180;
-      const span = Math.max(size.x * view.width / aspect, size.y * view.height);
-      const radius = span / (2 * Math.tan(fov / 2) * .76);
+      // Match the reference display size, including the viewer's portrait FOV adjustment.
+      const span = view.controlPanel ? size.x*.505/(aspect*.66) : Math.max(size.x*view.width/aspect,size.y*view.height)/.76;
+      const tanHalfFov = Math.tan(fov/2) * (view.controlPanel ? Math.max(1,model.getIdealAspect()/aspect) : 1);
+      const radius = span / (2*tanHalfFov);
       // Leave more room above the display for its point captions.
       const [theta, phi] = feature[4].split(' ').slice(0,2).map(value => parseFloat(value) * Math.PI / 180);
       const up = [-Math.cos(phi)*Math.sin(theta), Math.sin(phi), -Math.cos(phi)*Math.cos(theta)];
-      const offset = view.controlPanel ? span / .76 * Math.min(100,model.clientHeight*.16) / model.clientHeight : 0;
+      const lowerPixels = aspect < .8 ? Math.min(190,model.clientHeight*.31) : Math.min(125,model.clientHeight*.21);
+      const offset = view.controlPanel ? span * lowerPixels / model.clientHeight : 0;
       const target = view.target.map((fraction, i) => center[axis[i]] + fraction * size[axis[i]] + up[i]*offset);
       detailFocus = {target, lastSpan: null, startSpan: null, returnSpan: Math.max(size.y, size.x / aspect) / 1.4};
       model.cameraTarget = target.map(value => value + 'm').join(' ');
