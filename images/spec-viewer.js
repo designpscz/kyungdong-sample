@@ -38,6 +38,7 @@
     const initialFov = model.getAttribute('field-of-view');
     let loaded = false, dimensions = false, points = true, power = false;
     let selectedPoint = -1, size, center, guides, overlayFrame, lighting;
+    let detailFocus = null;
     let fallbackDialog, placeholder, savedOverflow;
     const hotspots = [];
     // Own wheel input across the entire viewport, including its gaps and floating controls.
@@ -54,6 +55,7 @@
       angles.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     }
     function setOrbit(orbit, button) {
+      detailFocus = null;
       model.cameraOrbit = orbit; model.cameraTarget = 'auto auto auto';
       model.fieldOfView = initialFov;
       selectAngle(button); lighting?.showContext(!orbit.includes('160deg'));
@@ -63,11 +65,31 @@
       const fovDegrees = view.fov || parseFloat(initialFov), fov = fovDegrees * Math.PI / 180;
       const span = Math.max(size.x * view.width / aspect, size.y * view.height);
       const radius = span / (2 * Math.tan(fov / 2) * .76);
-      model.cameraTarget = view.target.map((fraction, i) => (center[axis[i]] + fraction * size[axis[i]]) + 'm').join(' ');
+      const target = view.target.map((fraction, i) => center[axis[i]] + fraction * size[axis[i]]);
+      detailFocus = {target, lastSpan: null, startSpan: null, returnSpan: Math.max(size.y, size.x / aspect) / 1.4};
+      model.cameraTarget = target.map(value => value + 'm').join(' ');
       model.cameraOrbit = feature[4].replace('auto', radius + 'm');
       model.fieldOfView = fovDegrees + 'deg';
       selectAngle(angles.find(item => item.dataset.orbit === feature[4]));
       lighting?.showContext(!feature[4].includes('160deg'));
+    }
+    function recenterOnZoomOut(source) {
+      if (!detailFocus) return;
+      const focus = detailFocus;
+      // Use visible span so wheel and pinch zoom work with any field of view.
+      const span = model.getCameraOrbit().radius * Math.tan(model.getFieldOfView() * Math.PI / 360);
+      const previous = focus.lastSpan; focus.lastSpan = span;
+      if (previous === null) return;
+      if (focus.startSpan === null) {
+        if (source !== 'user-interaction' || span <= previous + .00001) return;
+        focus.startSpan = previous;
+        focus.returnSpan = Math.max(focus.returnSpan, previous * 1.6);
+      }
+      if (Math.abs(span-previous) < .00001) return;
+      const progress = clamp((span-focus.startSpan)/(focus.returnSpan-focus.startSpan),0,1);
+      if (progress === 1) { detailFocus = null; model.cameraTarget = 'auto auto auto'; return; }
+      const blend = progress * progress * (3-2*progress);
+      model.cameraTarget = axis.map((key,i) => (focus.target[i] + (center[key]-focus.target[i])*blend) + 'm').join(' ');
     }
     function closeCaption() {
       selectedPoint = -1; caption.hidden = true;
@@ -200,11 +222,12 @@
     }
     model.addEventListener('load',setReady); if (model.loaded) setReady();
     model.addEventListener('error',() => {
-      loaded = false; viewer.classList.remove('is-ready'); closeCaption(); status.textContent = '3D 제품을 불러오지 못했습니다. 페이지를 새로고침해 주세요.'; status.hidden = false;
+      loaded = false; detailFocus = null; viewer.classList.remove('is-ready'); closeCaption(); status.textContent = '3D 제품을 불러오지 못했습니다. 페이지를 새로고침해 주세요.'; status.hidden = false;
       viewer.querySelectorAll('[data-orbit], [data-viewer-reset], [data-viewer-points], [data-viewer-dimensions], [data-viewer-power]').forEach(button => { button.disabled = true; });
     });
     model.addEventListener('camera-change',event => {
       if (event.detail.source === 'user-interaction') selectAngle(null);
+      recenterOnZoomOut(event.detail.source);
       lighting?.showContext(model.getCameraOrbit().phi < Math.PI*.82); refresh();
     });
     model.addEventListener('click',event => { if (!event.composedPath().some(element => element.classList?.contains('spec-3d-hotspot'))) closeCaption(); });
