@@ -41,10 +41,20 @@
     let detailFocus = null, home = null, lifted = 0;
     let fallbackDialog, placeholder, savedOverflow;
     const hotspots = [];
-    // Own wheel input across the entire viewport, including its gaps and floating controls.
-    // Native model-viewer zoom already cancels wheel events over its canvas.
+    // Inline, the wheel zooms only while the pointer is on the product itself; anywhere else
+    // it scrolls the page. The choice holds until the wheel rests, so a scroll that passes
+    // over the product, or a product that shrinks away from the pointer, does not switch it.
+    let wheelZooms = false, wheelTime = -Infinity;
+    window.addEventListener('wheel',event => {
+      const resting = event.timeStamp-wheelTime > 300; wheelTime = event.timeStamp;
+      if (resting) wheelZooms = loaded && event.composedPath().includes(stage) && !!model.positionAndNormalFromPoint(event.clientX,event.clientY);
+    },{capture:true,passive:true});
+    const wheelScrolls = () => !wheelZooms && !stage.classList.contains('is-expanded');
+    // Keep model-viewer's own wheel zoom out of it while the page scrolls.
+    stage.addEventListener('wheel',event => { if (wheelScrolls()) event.stopPropagation(); },{capture:true,passive:true});
+    // Floating controls sit above the canvas, so pass their wheel input on.
     stage.addEventListener('wheel',event => {
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented || wheelScrolls()) return;
       event.preventDefault();
       if (loaded && event.deltaY) {
         const delta = event.deltaY * (event.deltaMode === 1 ? 18 : 1);
