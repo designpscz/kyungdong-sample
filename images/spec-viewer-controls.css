@@ -108,35 +108,51 @@
 .spec-3d-corner { pointer-events: none; }
 .spec-3d-corner button { pointer-events: auto; }
 
-/* Heading row with a rule, then a wide white 3D stage. The product name and the
-   buttons keep the same inset from the left and right edges of the stage. */
+/* The 3D viewer is a section of its own, between the photo and the table sections.
+   Its padding is the space above and below: photo -> heading, and 3D product -> table. */
 @font-face { font-family: "Pretendard"; font-weight: 300; font-display: swap; src: local("Pretendard Light"), url("https://static.navienhouse.com/data/navienhouse/web-resource/font/woff2/Pretendard-Light.woff2") format("woff2"), url("https://static.navienhouse.com/data/navienhouse/web-resource/font/woff/Pretendard-Light.woff") format("woff"); }
-.spec-3d { margin-top: 0; padding: 0 clamp(24px, 4.2cqw, 80px); background: #fff; }
-.spec-3d .spec-3d-intro { position: static; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; max-width: none; padding-bottom: 36px; border-bottom: 1px solid #dcdee2; pointer-events: auto; }
-.spec-3d-eyebrow { color: #8a8a8a; font-size: 11px; font-weight: 400; line-height: 1.6; letter-spacing: .14em; }
-.spec-3d .spec-3d-title { margin: 20px 0 0; color: #111; font-size: 50px; font-weight: 300; line-height: 1.35; letter-spacing: -.04em; }
-.spec-3d .spec-3d-copy { flex-shrink: 0; color: #5f6368; font-size: 16px; line-height: 1.75; letter-spacing: -.02em; }
-.spec-3d .spec-3d-stage:not(.is-expanded) { height: clamp(620px, 78vh, 860px); }
-.spec-3d-model { position: absolute; z-index: 3; top: 24px; left: 24px; pointer-events: none; }
-.spec-3d-family { color: #8b9096; font-size: 11px; font-weight: 600; line-height: 1.2; letter-spacing: .16em; }
-.spec-3d-name { display: block; margin-top: 4px; color: #26282b; font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.prd-detail-sec.sec-spec-photo { padding-bottom: 0; }
+.sec-spec-photo .spec-thumb-items { padding-bottom: 0; }
+.prd-detail-sec.sec-spec-table { padding-top: 0; }
+.spec-3d { --spec-gap: 100px; --spec-bleed: 24px; --spec-side: calc(clamp(24px, 4.2cqw, 80px) + 24px); width: 100cqw; margin: 0 calc(50% - 50cqw); padding: var(--spec-gap) var(--spec-side); background: #fff; }
+.spec-3d .spec-3d-intro { position: static; display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; max-width: none; margin: 0; padding-bottom: 36px; border-bottom: 1px solid #dcdee2; pointer-events: auto; }
+.spec-3d-eyebrow, .spec-3d-family { color: #8b9096; font-size: 13px; font-weight: 600; line-height: 1.2; letter-spacing: .16em; text-transform: uppercase; }
+/* Every glyph carries its own side space. The small em offsets below cancel it, so the
+   strokes themselves (not their boxes) meet the ends of the rule. The eyebrow's line is as
+   tall as its capitals, so its strokes also start exactly at the section padding. */
+.spec-3d-eyebrow { margin-left: -.02em; line-height: .738; }
+.spec-3d .spec-3d-title { margin: 23px 0 0 -.072em; color: #111; font-size: 50px; font-weight: 300; line-height: 1.35; letter-spacing: -.04em; }
+.spec-3d .spec-3d-copy { flex-shrink: 0; margin-right: -.0625em; color: #5f6368; font-size: 16px; line-height: 1.75; letter-spacing: -.02em; }
+/* The stage and its canvas end where the product ends; below them is only the padding. */
+.spec-3d .spec-3d-stage:not(.is-expanded) { height: clamp(520px, 78vh - 100px, 760px); overflow: visible; background: none; }
+.spec-3d .spec-3d-stage:not(.is-expanded) :is(.spec-model, .spec-3d-dimensions) { inset: 0 calc(var(--spec-bleed) * -1); width: calc(100% + var(--spec-bleed) * 2); height: 100%; }
+.spec-3d-model { position: absolute; z-index: 3; top: 24px; left: 0; pointer-events: none; }
+.spec-3d-family { margin-left: -.066em; font-size: 12px; }
+.spec-3d-name { display: block; margin: 4px 0 0 -.06em; color: #26282b; font-size: 26px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
 .spec-3d-stage.is-expanded .spec-3d-model { display: none; }
-.spec-3d .spec-3d-stage:not(.is-expanded) .spec-3d-corner { top: 18px; right: 24px; gap: 5px; }
+.spec-3d .spec-3d-stage:not(.is-expanded) .spec-3d-corner { top: 18px; right: 0; gap: 5px; }
 .spec-3d .spec-3d-corner .spec-3d-toolbar .spec-3d-options { gap: 5px; }
 @media (max-width: 900px) {
-  .spec-3d { padding: 0; }
-  .spec-3d .spec-3d-intro { margin-inline: 3.3333333333vw; }
-  .spec-3d .spec-3d-stage:not(.is-expanded) { height: 620px; }
-  .spec-3d-model { left: 3.3333333333vw; }
-  .spec-3d .spec-3d-stage:not(.is-expanded) .spec-3d-corner { right: 3.3333333333vw; }
+  .spec-3d { --spec-gap: clamp(60px, 11.1111111111vw, 100px); --spec-side: 3.3333333333vw; --spec-bleed: var(--spec-side); }
+  .spec-3d .spec-3d-stage:not(.is-expanded) { height: 540px; }
+}
+/* Whole pixels keep the edges crisp. */
+@supports (width: round(1vw, 1px)) {
+  .spec-3d { --spec-side: calc(round(clamp(24px, 4.2cqw, 80px), 1px) + 24px); }
+  .spec-3d .spec-3d-stage:not(.is-expanded) { height: round(clamp(520px, 78vh - 100px, 760px), 1px); }
+  @media (max-width: 900px) {
+    .spec-3d { --spec-gap: round(clamp(60px, 11.1111111111vw, 100px), 1px); --spec-side: round(3.3333333333vw, 1px); }
+    .spec-3d .spec-3d-stage:not(.is-expanded) { height: 540px; }
+  }
 }
 @media (max-width: 860px) {
   .spec-3d .spec-3d-intro { display: block; padding-bottom: 28px; }
-  .spec-3d .spec-3d-copy { margin-top: 20px; }
+  .spec-3d .spec-3d-copy { margin: 20px 0 0 -.023em; }
 }
 @media (max-width: 680px) {
+  .spec-3d .spec-3d-stage:not(.is-expanded) { height: 432px; }
   .spec-3d .spec-3d-title { font-size: 32px; }
   .spec-3d-model { top: 20px; }
-  .spec-3d-name { font-size: 22px; }
+  .spec-3d-name { font-size: 20px; }
   .spec-3d .spec-3d-stage:not(.is-expanded) .spec-3d-corner { top: 14px; }
 }

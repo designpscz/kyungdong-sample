@@ -38,7 +38,7 @@
     const initialFov = model.getAttribute('field-of-view');
     let loaded = false, dimensions = false, points = true, power = false;
     let selectedPoint = -1, size, center, guides, overlayFrame, lighting;
-    let detailFocus = null;
+    let detailFocus = null, home = null;
     let fallbackDialog, placeholder, savedOverflow;
     const hotspots = [];
     // Own wheel input across the entire viewport, including its gaps and floating controls.
@@ -54,9 +54,46 @@
     function selectAngle(button) {
       angles.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     }
+    // Inline, aim the camera so the product's lowest corner rests on the bottom edge of the
+    // stage, however it is turned or zoomed out. With the power or the dimensions on it rises a little, which leaves room for
+    // the light beams and the labels inside the stage. Fullscreen centres it.
+    function homeLift() {
+      if (!home || stage.classList.contains('is-expanded')) return 0;
+      const height = model.clientHeight, aspect = model.clientWidth / height;
+      const wanted = height/2 - (power || dimensions ? Math.min(72,height*.12) : 0);
+      if (!height || !Number.isFinite(wanted)) return 0;
+      const {theta, phi} = model.getCameraOrbit(), radius = Math.max(home.radius,model.getCameraOrbit().radius);
+      const tan = Math.tan(Math.max(parseFloat(initialFov),model.getFieldOfView())*Math.PI/360) * Math.max(1,model.getIdealAspect()/aspect);
+      // Seen almost straight from above or below, it returns to the centre.
+      const share = clamp((Math.sin(phi)-.4)/.25,0,1);
+      const back = [Math.sin(phi)*Math.sin(theta),Math.cos(phi),Math.sin(phi)*Math.cos(theta)];
+      const up = [-Math.cos(phi)*Math.sin(theta),Math.sin(phi),-Math.cos(phi)*Math.cos(theta)];
+      const lowest = lift => Math.max(...[-.5,.5].flatMap(x => [-.5,.5].flatMap(y => [-.5,.5].map(z => {
+        const v = [x*size.x,y*size.y-lift,z*size.z], dot = axis => v.reduce((sum,value,i) => sum+value*axis[i],0);
+        return -dot(up) / ((radius-dot(back))*tan) * height/2;
+      }))));
+      let low = -size.y/2, high = size.y*4;
+      for (let i = 0; i < 30; i++) { const middle = (low+high)/2; if (lowest(middle) < wanted) low = middle; else high = middle; }
+      return (low+high)/2*share;
+    }
+    function homeTarget() {
+      return home ? axis.map(key => (center[key] + (key === 'y' ? homeLift() : 0)) + 'm').join(' ') : 'auto auto auto';
+    }
+    function settle() { if (home && !detailFocus) model.cameraTarget = homeTarget(); }
+    // A product left zoomed out would widen the space around it, so return to the default
+    // size (keeping the rotation) once the visitor moves on.
+    function restoreSize() {
+      if (!home || detailFocus || stage.classList.contains('is-expanded')) return;
+      const orbit = model.getCameraOrbit();
+      if (orbit.radius <= home.radius*1.001) return;
+      model.cameraOrbit = orbit.theta + 'rad ' + orbit.phi + 'rad ' + home.radius + 'm';
+      model.fieldOfView = initialFov; model.cameraTarget = homeTarget();
+    }
+    stage.addEventListener('pointerleave',event => { if (event.pointerType === 'mouse') restoreSize(); });
+    window.addEventListener('scroll',restoreSize,{passive:true});
     function setOrbit(orbit, button) {
       detailFocus = null;
-      model.cameraOrbit = orbit; model.cameraTarget = 'auto auto auto';
+      model.cameraOrbit = orbit; model.cameraTarget = homeTarget();
       model.fieldOfView = initialFov;
       selectAngle(button); lighting?.showContext(!orbit.includes('160deg'));
     }
@@ -94,9 +131,9 @@
       }
       if (Math.abs(span-previous) < .00001) return;
       const progress = clamp((span-focus.startSpan)/(focus.returnSpan-focus.startSpan),0,1);
-      if (progress === 1) { detailFocus = null; model.cameraTarget = 'auto auto auto'; return; }
-      const blend = progress * progress * (3-2*progress);
-      model.cameraTarget = axis.map((key,i) => (focus.target[i] + (center[key]-focus.target[i])*blend) + 'm').join(' ');
+      if (progress === 1) { detailFocus = null; model.cameraTarget = homeTarget(); return; }
+      const blend = progress * progress * (3-2*progress), lift = homeLift();
+      model.cameraTarget = axis.map((key,i) => (focus.target[i] + (center[key]+(key === 'y' ? lift : 0)-focus.target[i])*blend) + 'm').join(' ');
     }
     function closeCaption() {
       selectedPoint = -1; caption.hidden = true;
@@ -108,6 +145,7 @@
       pointsButton.setAttribute('aria-pressed', String(points && !dimensions));
       hotspots.forEach(button => { button.hidden = !points || dimensions; });
       if (dimensions || !points) closeCaption();
+      settle();
       // Overlay toggles must preserve the current orbit, zoom and field of view.
       refresh();
     }
@@ -235,8 +273,8 @@
           }
         }
       }
-      const offsetTop = model.getBoundingClientRect().top-stage.getBoundingClientRect().top;
-      caption.style.left = clamp(x,12,width-maxWidth-12)+'px'; caption.style.top = (clamp(y,12,height-boxHeight-12)+offsetTop)+'px'; caption.style.visibility = 'visible';
+      const modelBox = model.getBoundingClientRect(), stageBox = stage.getBoundingClientRect(), offsetTop = modelBox.top-stageBox.top, offsetLeft = modelBox.left-stageBox.left;
+      caption.style.left = (clamp(x,12,width-maxWidth-12)+offsetLeft)+'px'; caption.style.top = (clamp(y,12,height-boxHeight-12)+offsetTop)+'px'; caption.style.visibility = 'visible';
     }
     function refresh() {
       cancelAnimationFrame(overlayFrame); overlayFrame = requestAnimationFrame(() => { drawDimensions(); positionCaption(); });
@@ -244,6 +282,8 @@
     async function setReady() {
       if (loaded) return;
       loaded = true; size = model.getDimensions(); center = model.getBoundingBoxCenter();
+      const {theta, phi, radius} = model.getCameraOrbit(); home = {theta, phi, radius};
+      model.cameraTarget = homeTarget(); model.jumpCameraToGoal();
       viewer.classList.add('is-ready'); fallbackDialog?.classList.add('is-ready'); status.textContent = ''; status.hidden = true;
       viewer.querySelectorAll('[data-orbit], [data-viewer-reset], [data-viewer-points], [data-viewer-dimensions]').forEach(button => { button.disabled = false; });
       makeHotspots(); guides = buildGuides(); refresh();
@@ -257,7 +297,7 @@
     });
     model.addEventListener('camera-change',event => {
       if (event.detail.source === 'user-interaction') selectAngle(null);
-      recenterOnZoomOut(event.detail.source);
+      recenterOnZoomOut(event.detail.source); settle();
       lighting?.showContext(model.getCameraOrbit().phi < Math.PI*.82); refresh();
     });
     model.addEventListener('click',event => { if (!event.composedPath().some(element => element.classList?.contains('spec-3d-hotspot'))) closeCaption(); });
@@ -269,7 +309,7 @@
     });
     powerButton.addEventListener('click',() => {
       if (!lighting) return;
-      power = !power; lighting.setEnabled(power); stage.classList.toggle('has-power',power); viewer.classList.toggle('has-power',power); powerButton.setAttribute('aria-pressed',String(power));
+      power = !power; lighting.setEnabled(power); stage.classList.toggle('has-power',power); viewer.classList.toggle('has-power',power); settle(); powerButton.setAttribute('aria-pressed',String(power));
       powerButton.querySelector('span').textContent = power ? '전원 끄기' : '전원 켜기'; powerButton.querySelector('b').textContent = power ? 'ON' : 'OFF';
       closeCaption();
     });
@@ -286,6 +326,7 @@
       // Keep model gestures local in both inline and expanded views.
       model.setAttribute('touch-action','none');
       fullscreenButton.setAttribute('aria-label',expanded ? '전체 화면 닫기' : '전체 화면으로 보기'); fullscreenButton.title = expanded ? '전체 화면 닫기' : '전체 화면으로 보기';
+      settle();
       fullscreenButton.querySelector('svg').innerHTML = expanded ? '<path d="m6 6 12 12M6 18 18 6"/>' : '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>'; refresh();
     }
     function openFallback() {
@@ -304,7 +345,7 @@
       try { if (!stage.requestFullscreen) { openFallback(); return; } await stage.requestFullscreen(); }
       catch { openFallback(); }
     });
-    document.addEventListener('fullscreenchange',syncFullscreen); new ResizeObserver(refresh).observe(model);
+    document.addEventListener('fullscreenchange',syncFullscreen); new ResizeObserver(() => { settle(); refresh(); }).observe(model);
     document.fonts?.addEventListener('loadingdone',refresh);
   });
 })();
