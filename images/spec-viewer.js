@@ -38,7 +38,7 @@
     const initialFov = model.getAttribute('field-of-view');
     let loaded = false, dimensions = false, points = true, power = false;
     let selectedPoint = -1, size, center, guides, overlayFrame, lighting;
-    let detailFocus = null, home = null;
+    let detailFocus = null, home = null, lifted = 0;
     let fallbackDialog, placeholder, savedOverflow;
     const hotspots = [];
     // Own wheel input across the entire viewport, including its gaps and floating controls.
@@ -55,15 +55,16 @@
       angles.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     }
     // Inline, aim the camera so the product's lowest corner rests on the bottom edge of the
-    // stage, however it is turned or zoomed out. With the power or the dimensions on it rises a little, which leaves room for
+    // stage, however it is turned. Zooming scales it in place. With the power or the dimensions on it rises a little, which leaves room for
     // the light beams and the labels inside the stage. Fullscreen centres it.
     function homeLift() {
       if (!home || stage.classList.contains('is-expanded')) return 0;
       const height = model.clientHeight, aspect = model.clientWidth / height;
       const wanted = height/2 - (power || dimensions ? Math.min(72,height*.12) : 0);
       if (!height || !Number.isFinite(wanted)) return 0;
-      const {theta, phi} = model.getCameraOrbit(), radius = Math.max(home.radius,model.getCameraOrbit().radius);
-      const tan = Math.tan(Math.max(parseFloat(initialFov),model.getFieldOfView())*Math.PI/360) * Math.max(1,model.getIdealAspect()/aspect);
+      const {theta, phi, radius: current} = model.getCameraOrbit(), {radius} = home, half = fov => Math.tan(parseFloat(fov)*Math.PI/360);
+      const tan = half(initialFov) * Math.max(1,model.getIdealAspect()/aspect);
+      const zoom = current*half(model.getFieldOfView()) / (radius*half(initialFov));
       // Seen almost straight from above or below, it returns to the centre.
       const share = clamp((Math.sin(phi)-.4)/.25,0,1);
       const back = [Math.sin(phi)*Math.sin(theta),Math.cos(phi),Math.sin(phi)*Math.cos(theta)];
@@ -72,14 +73,25 @@
         const v = [x*size.x,y*size.y-lift,z*size.z], dot = axis => v.reduce((sum,value,i) => sum+value*axis[i],0);
         return -dot(up) / ((radius-dot(back))*tan) * height/2;
       }))));
-      let low = -size.y/2, high = size.y*4;
+      let low = -size.y/2, high = size.y/2;
       for (let i = 0; i < 30; i++) { const middle = (low+high)/2; if (lowest(middle) < wanted) low = middle; else high = middle; }
-      return (low+high)/2*share;
+      return (low+high)/2*share*zoom;
     }
     function homeTarget() {
-      return home ? axis.map(key => (center[key] + (key === 'y' ? homeLift() : 0)) + 'm').join(' ') : 'auto auto auto';
+      if (!home) return 'auto auto auto';
+      lifted = homeLift();
+      return axis.map(key => (center[key] + (key === 'y' ? lifted : 0)) + 'm').join(' ');
     }
     function settle() { if (home && !detailFocus) model.cameraTarget = homeTarget(); }
+    // model-viewer eases its target separately from the zoom, which would make the product
+    // bob. Move the target by the same step in the same frame instead.
+    function follow() {
+      if (!home || detailFocus) return;
+      const before = lifted; settle();
+      const step = lifted-before, scene = window.SpecViewerThree?.getScene(model);
+      if (!step || !scene?.target) return;
+      scene.target.position.y -= step; scene.target.updateMatrixWorld(); scene.queueRender();
+    }
     // A product left zoomed out would widen the space around it, so return to the default
     // size (keeping the rotation) once the visitor moves on.
     function restoreSize() {
@@ -297,7 +309,7 @@
     });
     model.addEventListener('camera-change',event => {
       if (event.detail.source === 'user-interaction') selectAngle(null);
-      recenterOnZoomOut(event.detail.source); settle();
+      recenterOnZoomOut(event.detail.source); follow();
       lighting?.showContext(model.getCameraOrbit().phi < Math.PI*.82); refresh();
     });
     model.addEventListener('click',event => { if (!event.composedPath().some(element => element.classList?.contains('spec-3d-hotspot'))) closeCaption(); });
