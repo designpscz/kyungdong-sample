@@ -108,10 +108,26 @@
 .spec-3d-corner { pointer-events: none; }
 .spec-3d-corner button { pointer-events: auto; }
 
-/* Comparison version: only the 3D viewer changes, to a wide white stage.
-   The text keeps its look; it mirrors the inset of the buttons. */
-.spec-3d.spec-3d--full { margin-top: 0; padding: 0 clamp(24px, 4.2cqw, 80px); background: #fff; }
-.spec-3d--full .spec-3d-stage:not(.is-expanded) { height: clamp(620px, 78vh, 860px); }
-.spec-3d--full .spec-3d-stage:not(.is-expanded) .spec-3d-intro { top: 18px; left: 24px; }
-.spec-3d--full .spec-3d-stage:not(.is-expanded) .spec-3d-corner { top: 18px; right: 24px; gap: 5px; }
-.spec-3d--full .spec-3d-corner .spec-3d-toolbar .spec-3d-options { gap: 5px; }
+/* Wide white 3D stage. The heading (same text and sizes as the 3D product studio)
+   and the buttons keep the same inset from the left and right edges. */
+.spec-3d { margin-top: 0; padding: 0 clamp(24px, 4.2cqw, 80px); background: #fff; }
+.spec-3d .spec-3d-stage:not(.is-expanded) { height: clamp(620px, 78vh, 860px); }
+.spec-3d .spec-3d-intro { top: 18px; right: auto; left: 24px; max-width: calc(100% - 100px); color: #26282b; }
+.spec-3d .spec-3d-title { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.spec-3d .spec-3d-copy { margin-top: 10px; font-size: 16px; line-height: 1.2; letter-spacing: -.14px; }
+.spec-3d-family { margin-top: 24px; color: #8b9096; font-size: 11px; font-weight: 600; line-height: 1.2; letter-spacing: .16em; }
+.spec-3d-name { display: block; margin-top: 4px; font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; }
+.spec-3d .spec-3d-stage:not(.is-expanded) .spec-3d-corner { top: 18px; right: 24px; gap: 5px; }
+.spec-3d .spec-3d-corner .spec-3d-toolbar .spec-3d-options { gap: 5px; }
+@media (max-width: 900px) {
+  .spec-3d { padding: 0; }
+  .spec-3d .spec-3d-stage:not(.is-expanded) { height: 620px; }
+  .spec-3d .spec-3d-intro { left: 3.3333333333vw; max-width: calc(100% - 6.6666666667vw - 48px); }
+  .spec-3d .spec-3d-stage:not(.is-expanded) .spec-3d-corner { right: 3.3333333333vw; }
+}
+@media (max-width: 680px) {
+  .spec-3d .spec-3d-title { font-size: 20px; }
+  .spec-3d .spec-3d-copy { margin-top: 8px; font-size: 12px; line-height: 1.6; }
+  .spec-3d-family { margin-top: 18px; font-size: 9px; font-weight: 700; line-height: 1.5; }
+  .spec-3d-name { font-size: 24px; letter-spacing: -.04em; }
+}
