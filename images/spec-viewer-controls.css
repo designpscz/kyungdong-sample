@@ -107,3 +107,11 @@
 .spec-3d .spec-model { touch-action: none; overscroll-behavior: contain; }
 .spec-3d-corner { pointer-events: none; }
 .spec-3d-corner button { pointer-events: auto; }
+
+/* Comparison version: only the 3D viewer changes, to a wide white stage.
+   The text keeps its look; it mirrors the inset of the buttons. */
+.spec-3d.spec-3d--full { margin-top: 0; padding: 0 clamp(24px, 4.2cqw, 80px); background: #fff; }
+.spec-3d--full .spec-3d-stage:not(.is-expanded) { height: clamp(620px, 78vh, 860px); }
+.spec-3d--full .spec-3d-stage:not(.is-expanded) .spec-3d-intro { top: 18px; left: 24px; }
+.spec-3d--full .spec-3d-stage:not(.is-expanded) .spec-3d-corner { top: 18px; right: 24px; gap: 5px; }
+.spec-3d--full .spec-3d-corner .spec-3d-toolbar .spec-3d-options { gap: 5px; }
