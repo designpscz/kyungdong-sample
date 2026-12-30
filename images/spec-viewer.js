@@ -38,7 +38,7 @@
     const initialFov = model.getAttribute('field-of-view');
     let loaded = false, dimensions = false, points = true, power = false;
     let selectedPoint = -1, size, center, guides, overlayFrame, lighting;
-    let detailFocus = null, home = null, lifted = 0;
+    let detailFocus = null, home = null, placed = [0,0,0], pointer = null, aim = null;
     let fallbackDialog, placeholder, savedOverflow;
     const hotspots = [];
     // Inline, the wheel zooms only while the pointer is on the product itself; anywhere else
@@ -48,6 +48,7 @@
     window.addEventListener('wheel',event => {
       const resting = event.timeStamp-wheelTime > 300; wheelTime = event.timeStamp;
       if (resting) wheelZooms = loaded && event.composedPath().includes(stage) && !!model.positionAndNormalFromPoint(event.clientX,event.clientY);
+      if (home && !detailFocus && event.deltaY && !wheelScrolls()) aimAt(event.deltaY < 0 ? event : null);
     },{capture:true,passive:true});
     const wheelScrolls = () => !wheelZooms && !stage.classList.contains('is-expanded');
     // Keep model-viewer's own wheel zoom out of it while the page scrolls.
@@ -64,6 +65,47 @@
     function selectAngle(button) {
       angles.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     }
+    const dot = (a,b) => a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+    // The camera as it is now: its axes, and its zoom as a share of the default view (below 1 is closer).
+    function lens() {
+      const {theta, phi, radius} = model.getCameraOrbit(), aspect = model.clientWidth/model.clientHeight;
+      const half = fov => Math.tan(parseFloat(fov)*Math.PI/360), wide = Math.max(1,model.getIdealAspect()/aspect);
+      const tan = half(model.getFieldOfView())*wide, homeTan = half(initialFov)*wide;
+      return {theta, phi, radius, aspect, tan, homeTan, zoom: radius*tan/(home.radius*homeTan),
+        back: [Math.sin(phi)*Math.sin(theta),Math.cos(phi),Math.sin(phi)*Math.cos(theta)],
+        up: [-Math.cos(phi)*Math.sin(theta),Math.sin(phi),-Math.cos(phi)*Math.cos(theta)],
+        right: [Math.cos(theta),0,-Math.sin(theta)]};
+    }
+    // Wheel zoom towards the pointer: note the spot on the product under it, then keep that
+    // spot in place while the view comes closer. Zooming out leads back to the default view.
+    function aimAt(event) {
+      if (!event) { pointer = null; return; }
+      const {theta, phi, radius, tan, aspect, zoom} = lens(), box = model.getBoundingClientRect();
+      const x = ((event.clientX-box.left)/box.width*2-1)*aspect, y = 1-(event.clientY-box.top)/box.height*2;
+      if (pointer?.x === x && pointer.y === y && pointer.theta === theta && pointer.phi === phi) return;
+      pointer = {x, y, theta, phi, spot: zoom < 1 ? spotAt(x,y,placed,radius,tan) : null};
+    }
+    // Positions here are relative to the centre of the product, whose shape is close to its box.
+    function spotAt(x, y, target, radius, tan) {
+      const {back, up, right} = lens(), half = axis.map(key => size[key]/2);
+      const from = back.map((value,i) => target[i]+value*radius), ray = back.map((value,i) => (right[i]*x+up[i]*y)*tan-value);
+      const sides = ray.map((value,i) => [(-half[i]-from[i])/value,(half[i]-from[i])/value].sort((a,b) => a-b));
+      const near = Math.max(...sides.map(side => side[0])), far = Math.min(...sides.map(side => side[1]));
+      const point = from.map((value,i) => clamp(value+ray[i]*(near <= far ? near : radius),-half[i],half[i]));
+      const offset = point.map((value,i) => value-target[i]), depth = dot(offset,back), scale = (radius-depth)*tan;
+      return {point, depth, x: dot(offset,right)/scale, y: dot(offset,up)/scale};
+    }
+    function holdSpot() {
+      if (!pointer) return;
+      const {theta, phi, radius, tan, homeTan, zoom, back, up, right} = lens();
+      if (Math.abs(theta-pointer.theta)+Math.abs(phi-pointer.phi) > .001) { pointer = null; return; }
+      if (zoom >= 1) { pointer.spot = null; return; }
+      const lift = homeLift();
+      const spot = pointer.spot ||= spotAt(pointer.x,pointer.y,[0,lift/zoom,0],home.radius,homeTan);
+      const scale = (radius-spot.depth)*tan;
+      const target = spot.point.map((value,i) => value-(right[i]*spot.x+up[i]*spot.y)*scale-back[i]*spot.depth);
+      aim = {zoom, offset: [target[0],target[1]-lift,target[2]]};
+    }
     // Inline, aim the camera so the product's lowest corner rests on the bottom edge of the
     // stage, however it is turned. Zooming scales it in place. With the power or the dimensions on it rises a little, which leaves room for
     // the light beams and the labels inside the stage. Fullscreen centres it.
@@ -72,16 +114,12 @@
       const height = model.clientHeight, aspect = model.clientWidth / height;
       const wanted = height/2 - (power || dimensions ? Math.min(72,height*.12) : 0);
       if (!height || !Number.isFinite(wanted)) return 0;
-      const {theta, phi, radius: current} = model.getCameraOrbit(), {radius} = home, half = fov => Math.tan(parseFloat(fov)*Math.PI/360);
-      const tan = half(initialFov) * Math.max(1,model.getIdealAspect()/aspect);
-      const zoom = current*half(model.getFieldOfView()) / (radius*half(initialFov));
+      const {phi, back, up, zoom, homeTan: tan} = lens(), {radius} = home;
       // Seen almost straight from above or below, it returns to the centre.
       const share = clamp((Math.sin(phi)-.4)/.25,0,1);
-      const back = [Math.sin(phi)*Math.sin(theta),Math.cos(phi),Math.sin(phi)*Math.cos(theta)];
-      const up = [-Math.cos(phi)*Math.sin(theta),Math.sin(phi),-Math.cos(phi)*Math.cos(theta)];
       const lowest = lift => Math.max(...[-.5,.5].flatMap(x => [-.5,.5].flatMap(y => [-.5,.5].map(z => {
-        const v = [x*size.x,y*size.y-lift,z*size.z], dot = axis => v.reduce((sum,value,i) => sum+value*axis[i],0);
-        return -dot(up) / ((radius-dot(back))*tan) * height/2;
+        const v = [x*size.x,y*size.y-lift,z*size.z];
+        return -dot(v,up) / ((radius-dot(v,back))*tan) * height/2;
       }))));
       let low = -size.y/2, high = size.y/2;
       for (let i = 0; i < 30; i++) { const middle = (low+high)/2; if (lowest(middle) < wanted) low = middle; else high = middle; }
@@ -89,18 +127,22 @@
     }
     function homeTarget() {
       if (!home) return 'auto auto auto';
-      lifted = homeLift();
-      return axis.map(key => (center[key] + (key === 'y' ? lifted : 0)) + 'm').join(' ');
+      const {zoom} = lens();
+      if (zoom >= 1) aim = null;
+      const share = aim ? (1-zoom)/(1-aim.zoom) : 0;
+      placed = [0,homeLift(),0].map((value,i) => value + (aim ? aim.offset[i]*share : 0));
+      return axis.map((key,i) => (center[key]+placed[i]) + 'm').join(' ');
     }
-    function settle() { if (home && !detailFocus) model.cameraTarget = homeTarget(); }
+    // Any move other than zooming lets go of the spot under the pointer.
+    function settle() { pointer = null; if (home && !detailFocus) model.cameraTarget = homeTarget(); }
     // model-viewer eases its target separately from the zoom, which would make the product
     // bob. Move the target by the same step in the same frame instead.
     function follow() {
       if (!home || detailFocus) return;
-      const before = lifted; settle();
-      const step = lifted-before, scene = window.SpecViewerThree?.getScene(model);
-      if (!step || !scene?.target) return;
-      scene.target.position.y -= step; scene.target.updateMatrixWorld(); scene.queueRender();
+      const before = placed; holdSpot(); model.cameraTarget = homeTarget();
+      const step = placed.map((value,i) => value-before[i]), scene = window.SpecViewerThree?.getScene(model);
+      if (!step.some(Boolean) || !scene?.target) return;
+      axis.forEach((key,i) => { scene.target.position[key] -= step[i]; }); scene.target.updateMatrixWorld(); scene.queueRender();
     }
     // A product left zoomed out would widen the space around it, so return to the default
     // size (keeping the rotation) once the visitor moves on.
@@ -114,7 +156,7 @@
     stage.addEventListener('pointerleave',event => { if (event.pointerType === 'mouse') restoreSize(); });
     window.addEventListener('scroll',restoreSize,{passive:true});
     function setOrbit(orbit, button) {
-      detailFocus = null;
+      detailFocus = pointer = aim = null;
       model.cameraOrbit = orbit; model.cameraTarget = homeTarget();
       model.fieldOfView = initialFov;
       selectAngle(button); lighting?.showContext(!orbit.includes('160deg'));
@@ -132,6 +174,7 @@
       const lowerPixels = aspect < .8 ? Math.min(190,model.clientHeight*.31) : Math.min(125,model.clientHeight*.21);
       const offset = view.controlPanel ? span * lowerPixels / model.clientHeight : 0;
       const target = view.target.map((fraction, i) => center[axis[i]] + fraction * size[axis[i]] + up[i]*offset);
+      pointer = aim = null;
       detailFocus = {target, lastSpan: null, startSpan: null, returnSpan: Math.max(size.y, size.x / aspect) / 1.4};
       model.cameraTarget = target.map(value => value + 'm').join(' ');
       model.cameraOrbit = feature[4].replace('auto', radius + 'm');
